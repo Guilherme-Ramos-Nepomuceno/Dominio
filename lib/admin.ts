@@ -73,8 +73,21 @@ export async function getAdminEvents(filter: AdminEventsFilter = {}): Promise<Ad
 
 export type ActivityStatus = "ACTIVE" | "COOLING" | "STOPPED" | "NEVER"
 
+export interface DemandSignal {
+  value: number
+  // Meta que abre a conversa sobre cobrança (null = só acompanhar).
+  target: number | null
+}
+
 export interface AdminOverview {
   generatedAt: string
+  // PRD-002, 3.1: qualquer meta atingida já basta (`reached`).
+  demand: {
+    closedSecondMonth: DemandSignal
+    bankDirectInterest: DemandSignal
+    demoConverted: DemandSignal
+    reached: boolean
+  }
   people: {
     total: number
     activeToday: number

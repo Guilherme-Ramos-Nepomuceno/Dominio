@@ -274,6 +274,36 @@ export function AdminView() {
             </BentoMain>
 
             <BentoAside label="Apoio">
+            {/* Sinal de demanda (PRD-002, 3.1): decide se vale abrir o PRD de cobrança. */}
+            <Section
+              id="admin-demand"
+              title="Sinal de demanda"
+              order={4}
+              lead={
+                o.demand.reached
+                  ? "Uma meta foi atingida: hora de abrir a conversa sobre cobrança."
+                  : "Qualquer meta atingida abre a conversa sobre cobrança. Não conta quem é admin."
+              }
+            >
+              <dl className="divide-y divide-border">
+                {(
+                  [
+                    ["Fecharam o 2º mês", o.demand.closedSecondMonth],
+                    ["Pediram a conexão direta com o banco", o.demand.bankDirectInterest],
+                    ["Vieram do demo e criaram conta", o.demand.demoConverted],
+                  ] as const
+                ).map(([label, signal]) => (
+                  <div key={label} className="flex items-baseline justify-between gap-3 py-3">
+                    <dt className="text-sm text-foreground">{label}</dt>
+                    <dd className="text-sm tabular-nums">
+                      <span className="font-semibold text-foreground">{num(signal.value)}</span>
+                      {signal.target != null && <span className="text-muted-foreground"> de {num(signal.target)}</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
+
 {/* 4. Guiado */}
             <Section
               id="admin-guide"
