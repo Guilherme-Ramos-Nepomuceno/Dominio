@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- o ImageResponse (next/og) desenha a imagem a partir de <img> puro; next/image não funciona aqui. */
 import { ImageResponse } from "next/og"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"

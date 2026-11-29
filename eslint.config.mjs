@@ -21,6 +21,13 @@ export default defineConfig([
       "react-hooks/set-state-in-effect": "warn",
     },
   },
+  {
+    // ImageResponse (next/og) desenha a imagem a partir de <img> puro; next/image não funciona aqui.
+    files: ["app/opengraph-image.tsx"],
+    rules: {
+      "@next/next/no-img-element": "off",
+    },
+  },
   globalIgnores([
     ".next/**",
     "out/**",
