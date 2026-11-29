@@ -14,7 +14,7 @@ export function uniqueEmail(prefix = "e2e") {
 export async function createAccount(request: APIRequestContext, name = "Pessoa de Teste") {
   const email = uniqueEmail()
   const response = await request.post(`${API_URL}/auth/register`, {
-    data: { name, email, password: PASSWORD },
+    data: { name, email, password: PASSWORD, acceptTerms: true },
   })
   if (!response.ok()) throw new Error(`Cadastro falhou: ${response.status()} ${await response.text()}`)
   const body = (await response.json()) as { user: { id: string }; token: string }
@@ -33,5 +33,5 @@ export async function login(page: import("@playwright/test").Page, account: { em
   await page.getByLabel("Email").fill(account.email)
   await page.getByLabel("Senha").fill(account.password)
   await page.getByRole("button", { name: "Entrar" }).click()
-  await page.waitForURL(/\/$/)
+  await page.waitForURL(/\/inicio$/)
 }

@@ -8,6 +8,7 @@ test.describe("Entrada no app", () => {
     await page.getByLabel("Nome").fill("Pessoa Nova")
     await page.getByLabel("Email").fill(uniqueEmail("cadastro"))
     await page.getByLabel("Senha").fill(PASSWORD)
+    await page.getByLabel("Li e aceito os Termos de uso e a Política de privacidade").check()
     await page.getByRole("button", { name: "Criar conta" }).click()
 
     await expect(page).toHaveURL(/\/plan/)
@@ -26,6 +27,7 @@ test.describe("Entrada no app", () => {
     await page.getByLabel("Nome").fill("Pessoa Guiada")
     await page.getByLabel("Email").fill(uniqueEmail("guiado"))
     await page.getByLabel("Senha").fill(PASSWORD)
+    await page.getByLabel("Li e aceito os Termos de uso e a Política de privacidade").check()
     await page.getByRole("button", { name: "Criar conta" }).click()
     await expect(page).toHaveURL(/\/plan/)
 
@@ -68,7 +70,7 @@ test.describe("Entrada no app", () => {
     await page.getByLabel("Senha").fill(account.password)
     await page.getByRole("button", { name: "Entrar" }).click()
 
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/inicio$/)
     await expect(page.getByText("Para gastar hoje")).toBeVisible()
     await expect(page.getByRole("button", { name: "Registrar", exact: true })).toBeVisible()
   })

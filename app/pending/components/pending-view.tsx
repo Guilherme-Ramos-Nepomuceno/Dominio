@@ -72,7 +72,7 @@ export function PendingView() {
     return (
         <AppLayout>
             <div className="max-w-2xl mx-auto space-y-8 pb-24 md:pb-10">
-                <PageHeader back="/" title="Contas a pagar" subtitle="O que ainda vai sair e entrar" />
+                <PageHeader back="/inicio" title="Contas a pagar" subtitle="O que ainda vai sair e entrar" />
 
                 {!vm.isLoaded ? (
                     <>

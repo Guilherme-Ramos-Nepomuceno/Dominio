@@ -26,7 +26,8 @@ export function SessionBootstrap() {
   const [isSyncing, setIsSyncing] = useState(false)
 
   useEffect(() => {
-    if (pathname === "/login" || pathname.startsWith("/join/")) return
+    // Fora do app (login, convite, página pública e termos): sem sync nem aviso.
+    if (["/login", "/", "/termos", "/privacidade"].includes(pathname) || pathname.startsWith("/join/")) return
     const user = getCurrentUser()
     if (!user) return
 
