@@ -26,6 +26,8 @@ import { useAccount } from "@/components/account/account-context"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 import { useBankSyncViewModel } from "../hooks/use-bank-sync-view-model"
+import { useIsDemo } from "@/hooks/use-is-demo"
+import { useBankDirectInterest } from "../hooks/use-bank-direct-interest"
 import { PluggyCategoryMapSection } from "./pluggy-category-map-section"
 import { AppSelect } from "@/components/ui/app-select"
 import { checkPluggyCredentials, normalizePluggyCredential } from "@/lib/pluggy-credentials"
@@ -76,6 +78,10 @@ function formatInvoiceMonth(month: string) {
 
 export function BankSyncView() {
   const vm = useBankSyncViewModel()
+  const isDemo = useIsDemo()
+  const directInterest = useBankDirectInterest()
+  // Caminho da credencial própria: fechado por padrão, atrás do "em breve".
+  const [showOwnCredential, setShowOwnCredential] = useState(false)
 
   // Todos os hooks ficam aqui, sempre chamados na mesma ordem — o
   // `if (!vm.isLoaded) return` vem DEPOIS de todos eles, nunca antes (chamar
@@ -567,6 +573,22 @@ export function BankSyncView() {
     setMappingDraft((prev) => ({ ...prev, [key]: { ...draftFor(itemId, pluggyAccountId), ...patch } }))
   }
 
+  // Modo demo (PRD-002, 5.9): sem banco, nem de mentira.
+  if (isDemo) {
+    return (
+      <AppLayout>
+        <PageHeader back="/all-menus" title="Sincronização bancária" />
+        <div className="max-w-2xl mx-auto space-y-3">
+          <Bank size={40} weight="duotone" className="text-muted-foreground" aria-hidden />
+          <h2 className="text-lg font-semibold text-foreground">No demo, a conexão com o banco fica desligada</h2>
+          <p className="text-sm text-muted-foreground">
+            Na sua conta, os lançamentos podem chegar sozinhos do banco, já com categoria. No demo, Ana e Bruno lançam tudo à mão.
+          </p>
+        </div>
+      </AppLayout>
+    )
+  }
+
   if (!vm.isLoaded) {
     return (
       <AppLayout>
@@ -753,39 +775,102 @@ export function BankSyncView() {
           />
         </div>
       ) : !connected ? (
-        // Ainda sem Pluggy: os passos e as credenciais, nada mais.
-        <div className="max-w-2xl mx-auto space-y-8 pb-10">
-          <ol className="space-y-4">
-            {[
-              <>
-                Crie sua conta gratuita em{" "}
-                <a href="https://meu.pluggy.ai" target="_blank" rel="noreferrer" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
-                  meu.pluggy.ai
-                </a>{" "}
-                e conecte seus bancos lá.
-              </>,
-              <>
-                Entre em{" "}
-                <a href="https://dashboard.pluggy.ai" target="_blank" rel="noreferrer" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
-                  dashboard.pluggy.ai
-                </a>{" "}
-                com a mesma conta, abra <span className="font-medium text-foreground">Applications</span>, entre na sua aplicação e copie o{" "}
-                <span className="font-medium text-foreground">clientId</span> e o <span className="font-medium text-foreground">clientSecret</span>.
-              </>,
-              <>
-                Cole os dois aqui e toque em <span className="font-medium text-foreground">Conectar banco</span>. A janela da Pluggy abre: entre com o MeuPluggy e
-                escolha o banco. O resto o app faz sozinho.
-              </>,
-            ].map((step, i) => (
-              <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground tabular-nums">{i + 1}</span>
-                <span className="pt-0.5">{step}</span>
-              </li>
-            ))}
-          </ol>
-          {credentialsForm}
+        // Ainda sem banco (PRD-002, 5.10): primeiro o que vem aí (conexão direta
+        // pelo Domínio), depois o caminho que já funciona hoje (credencial própria).
+        <div className="max-w-2xl mx-auto space-y-10 pb-10">
+          <section aria-labelledby="sync-direct-title" className="space-y-3">
+            <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">Em breve</span>
+            <h2 id="sync-direct-title" className="text-lg font-semibold text-foreground">
+              Conexão direta com o seu banco
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Estamos preparando a conexão pelo próprio Domínio: você escolhe o banco, entra com a sua senha no ambiente do banco e
+              pronto. Sem criar conta em outro lugar.
+            </p>
+            <button
+              type="button"
+              onClick={directInterest.ask}
+              disabled={directInterest.loading || directInterest.saving || directInterest.asked}
+              className={cn(
+                "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors disabled:cursor-default",
+                directInterest.asked
+                  ? "border border-border text-foreground"
+                  : "bg-primary text-background hover:bg-primary/90 disabled:opacity-60",
+              )}
+            >
+              {directInterest.asked ? (
+                <>
+                  <CheckCircle size={16} weight="fill" className="text-positive-ink" aria-hidden />
+                  Vamos te avisar
+                </>
+              ) : directInterest.saving ? (
+                "Registrando..."
+              ) : (
+                "Me avise quando chegar"
+              )}
+            </button>
+          </section>
+
+          <section aria-labelledby="sync-own-title" className="space-y-4 border-t border-border pt-8">
+            <div className="space-y-2">
+              <h2 id="sync-own-title" className="text-base font-semibold text-foreground">
+                Já tem conta na Pluggy ou quer criar uma?
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Dá para conectar hoje, com a sua própria credencial da Pluggy. Para uso pessoal não custa nada. O Domínio guarda as duas
+                chaves criptografadas e nunca as mostra de volta.
+              </p>
+            </div>
+
+            {!showOwnCredential ? (
+              <button
+                type="button"
+                onClick={() => setShowOwnCredential(true)}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border px-5 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+              >
+                Conectar com minha credencial
+                <CaretDown size={14} weight="bold" aria-hidden />
+              </button>
+            ) : (
+              <div className="space-y-6">
+                <ol className="space-y-4" aria-label="Como funciona">
+                  {[
+                    <>
+                      Crie sua conta gratuita em{" "}
+                      <a href="https://meu.pluggy.ai" target="_blank" rel="noreferrer" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
+                        meu.pluggy.ai
+                      </a>{" "}
+                      e conecte seus bancos lá.
+                    </>,
+                    <>
+                      Entre em{" "}
+                      <a href="https://dashboard.pluggy.ai" target="_blank" rel="noreferrer" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
+                        dashboard.pluggy.ai
+                      </a>{" "}
+                      com a mesma conta, abra <span className="font-medium text-foreground">Applications</span>, entre na sua aplicação e copie o{" "}
+                      <span className="font-medium text-foreground">clientId</span> e o <span className="font-medium text-foreground">clientSecret</span>.
+                    </>,
+                    <>
+                      Cole os dois aqui e toque em <span className="font-medium text-foreground">Conectar banco</span>. A janela da Pluggy abre: entre com o MeuPluggy e
+                      escolha o banco. O resto o app faz sozinho.
+                    </>,
+                  ].map((step, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground tabular-nums">{i + 1}</span>
+                      <span className="pt-0.5">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                {credentialsForm}
+                <p className="text-xs text-muted-foreground">
+                  Cada pessoa usa a própria conta da Pluggy. Com mais de um banco no MeuPluggy, conecte um de cada vez.
+                </p>
+              </div>
+            )}
+          </section>
+
           <p className="text-xs text-muted-foreground">
-            Cada pessoa usa a própria conta da Pluggy — para uso pessoal não custa nada. Com mais de um banco no MeuPluggy, conecte um de cada vez.
+            Prefere sem banco? Dá para lançar à mão, pelo registro rápido, ou importar o extrato em Cartões.
           </p>
         </div>
       ) : (
