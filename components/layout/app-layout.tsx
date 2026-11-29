@@ -31,6 +31,7 @@ import { useNavTrail } from "./back-link"
 import { BrandWordmark } from "@/components/brand/brand"
 import { useSidebarCollapsed } from "@/hooks/use-sidebar-collapsed"
 import { QUICK_ADD_OPEN_EVENT } from "@/components/guide/sample-preview"
+import { DemoBanner } from "@/components/demo/demo-banner"
 
 export function AppLayout({ children, showMonthFilter = false, primaryAction, wide = false }: AppLayoutProps) {
   const { isReadOnly } = useAccount()
@@ -65,7 +66,7 @@ export function AppLayout({ children, showMonthFilter = false, primaryAction, wi
       <div className="md:hidden fixed top-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] bg-background/80 backdrop-blur-md border-b border-border z-40 flex items-center pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] justify-between gap-2">
         {/* Marca à esquerda (leva para a Home); à direita, avisos, mês e conta. */}
         <h1 className="text-lg shrink-0">
-          <Link href="/" aria-label="Domínio, ir para o início" className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+          <Link href="/inicio" aria-label="Domínio, ir para o início" className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
             <BrandWordmark />
           </Link>
         </h1>
@@ -100,7 +101,10 @@ export function AppLayout({ children, showMonthFilter = false, primaryAction, wi
           sidebar.collapsed ? "md:pl-20" : "md:pl-64",
         )}
       >
-        <div className={cn("container mx-auto px-4 py-6 md:py-8 xl:px-10", wide ? "max-w-7xl xl:max-w-none" : "max-w-7xl")}>{children}</div>
+        <div className={cn("container mx-auto px-4 py-6 md:py-8 xl:px-10", wide ? "max-w-7xl xl:max-w-none" : "max-w-7xl")}>
+          <DemoBanner />
+          {children}
+        </div>
       </main>
 
       <BottomNav onQuickAdd={onQuickAdd} quickAddLabel={primaryAction?.label} />

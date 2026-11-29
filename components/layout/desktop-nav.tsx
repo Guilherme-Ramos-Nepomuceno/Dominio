@@ -45,7 +45,7 @@ interface NavItem {
 // O dia a dia fica sempre à vista; o resto mora em "Mais" (mesma ideia do
 // "Todos" no celular).
 const mainItems: NavItem[] = [
-  { href: "/", icon: HouseIcon, label: "Home" },
+  { href: "/inicio", icon: HouseIcon, label: "Home" },
   { href: "/plan", icon: TargetIcon, label: "Planejar" },
   { href: "/week", icon: CalendarDotsIcon, label: "Minha semana" },
   { href: "/inbox", icon: TrayIcon, label: "A classificar" },
@@ -66,7 +66,7 @@ const moreItems: NavItem[] = [
 const settingsItem: NavItem = { href: "/settings", icon: GearIcon, label: "Configurações" }
 
 function isActivePath(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
+  return pathname === href || pathname.startsWith(`${href}/`)
 }
 
 /** Recolhido, o nome aparece num balão ao passar o mouse. */
@@ -153,7 +153,7 @@ export function DesktopNav({ collapsed, onToggleCollapsed, onQuickAdd, quickAddL
       {/* Marca + recolher */}
       <div className={cn("flex items-center h-16 shrink-0", collapsed ? "justify-center" : "justify-between pl-5 pr-3")}>
         {!collapsed && (
-          <Link href="/" aria-label="Domínio, ir para o início" className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+          <Link href="/inicio" aria-label="Domínio, ir para o início" className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
             <BrandWordmark className="text-xl" />
           </Link>
         )}

@@ -9,7 +9,7 @@ import { useVisibleOnScrollUp } from "@/hooks/use-visible-on-scroll-up"
 
 // Reservas saiu do menu inferior — continua em "Todos".
 const leftItems = [
-  { href: "/", icon: House, label: "Home" },
+  { href: "/inicio", icon: House, label: "Home" },
   { href: "/plan", icon: Target, label: "Planejar" },
 ]
 const rightItems = [
@@ -32,7 +32,7 @@ export function BottomNav({ onQuickAdd, quickAddLabel }: BottomNavProps) {
   const visible = useVisibleOnScrollUp()
 
   const renderItem = (item: (typeof leftItems)[number]) => {
-    const isActive = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`)
+    const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
     const Icon = item.icon
 
     return (

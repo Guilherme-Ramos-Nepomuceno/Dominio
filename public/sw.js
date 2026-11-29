@@ -24,7 +24,7 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
-      data: { url: data.url || "/" },
+      data: { url: data.url || "/inicio" },
       lang: "pt-BR",
     }),
   )
@@ -33,7 +33,7 @@ self.addEventListener("push", (event) => {
 // Abre (ou foca) o app na URL da notificação.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close()
-  const target = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin)
+  const target = new URL((event.notification.data && event.notification.data.url) || "/inicio", self.location.origin)
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true })

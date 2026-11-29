@@ -10,7 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Domínio",
     description: BRAND_EXPLANATION,
     lang: "pt-BR",
-    start_url: "/",
+    // O app instalado abre no app, não na página pública (PRD-002, 5.11).
+    start_url: "/inicio",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
