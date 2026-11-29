@@ -20,7 +20,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npx next typegen
       - run: npx tsc --noEmit -p .
+      - run: rm -rf .next
       - run: npm test
       # ADR-035: knip (arquivo, export e dependência sem uso), teto do lint e TODO.
       - run: npm run check:debt

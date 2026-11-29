@@ -2,7 +2,7 @@
 // "screen_viewed" e no ranking "o que mais acessam" do admin. Lógica pura.
 
 const SCREENS: Array<[RegExp, string, string]> = [
-  [/^\/$/, "home", "Home"],
+  [/^\/inicio$/, "home", "Home"],
   [/^\/plan$/, "plan", "Planejar"],
   [/^\/plan\/[^/]+$/, "plan-group", "Detalhe do grupo"],
   [/^\/week$/, "week", "Minha semana"],

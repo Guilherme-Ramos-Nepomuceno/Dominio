@@ -11,7 +11,7 @@ function countHomeTransactionReads(page: Page) {
   const counter = { count: 0 }
   page.on("request", (req) => {
     if (req.method() !== "GET" || new URL(req.url()).pathname !== "/transactions") return
-    if (new URL(page.url()).pathname === "/") counter.count++
+    if (new URL(page.url()).pathname === "/inicio") counter.count++
   })
   return counter
 }
@@ -47,7 +47,7 @@ test("voltar para a Home usa o cache, sem baixar as transações de novo", async
 
   const reads = countHomeTransactionReads(page)
   await nav.getByRole("link", { name: "Home" }).click()
-  await page.waitForURL(/\/$/)
+  await page.waitForURL(/\/inicio$/)
   await expect(page.getByText("1.234,56").first()).toBeVisible()
   await page.waitForLoadState("networkidle")
 

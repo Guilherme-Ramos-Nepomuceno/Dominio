@@ -37,7 +37,7 @@ export function CoupleSettlementLine({ monthKey }: { monthKey: string }) {
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-foreground">{line.text}</p>
         {line.detail && <p className="text-xs text-muted-foreground">{line.detail}</p>}
-        <Link href="/" className="text-xs text-primary hover:underline">
+        <Link href="/inicio" className="text-xs text-primary hover:underline">
           Ver a divisão
         </Link>
       </div>

@@ -136,5 +136,5 @@ test("rever o plano confirmado não aponta para o Confirmar", () => {
   const ids = (status: "DRAFT" | "CONFIRMED") => planReplaySteps({ status, freeMargin: 100 }).map((s) => s.id)
   assert.ok(ids("DRAFT").includes("confirm"))
   assert.ok(!ids("CONFIRMED").includes("confirm"))
-  assert.deepEqual(GUIDE_SCREENS.map((s) => s.href), ["/plan", "/", "/week", "/inbox"])
+  assert.deepEqual(GUIDE_SCREENS.map((s) => s.href), ["/plan", "/inicio", "/week", "/inbox"])
 })

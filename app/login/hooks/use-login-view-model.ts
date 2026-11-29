@@ -1,12 +1,28 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
-import { loginUser, registerUser, PASSWORD_MIN_LENGTH } from "@/lib/auth"
+import { loginUser, registerUser, startDemo, FROM_DEMO_KEY, SIGNUP_INTENT_KEY, PASSWORD_MIN_LENGTH } from "@/lib/auth"
+import { trackEvent } from "@/lib/events"
+
+const noSubscribe = () => () => {}
+
+// Veio do demo ou do "Criar conta grátis" da página pública: abre no cadastro.
+function readFromDemo(): boolean {
+    try {
+        return !!sessionStorage.getItem(FROM_DEMO_KEY) || !!sessionStorage.getItem(SIGNUP_INTENT_KEY)
+    } catch {
+        return false
+    }
+}
 
 export function useLoginViewModel() {
     const router = useRouter()
-    const [isLogin, setIsLogin] = useState(true)
+    // Veio do "Criar minha conta" do demo: abre direto no cadastro, até a
+    // pessoa trocar de aba.
+    const fromDemo = useSyncExternalStore(noSubscribe, readFromDemo, () => false)
+    const [modeChoice, setIsLogin] = useState<boolean | null>(null)
+    const isLogin = modeChoice ?? !fromDemo
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
 
@@ -14,6 +30,22 @@ export function useLoginViewModel() {
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    // Cadastro só com aceite dos Termos e da Política (PRD-002, 5.3).
+    const [acceptTerms, setAcceptTerms] = useState(false)
+    const [startingDemo, setStartingDemo] = useState(false)
+
+    const handleStartDemo = async () => {
+        if (startingDemo) return
+        setError("")
+        setStartingDemo(true)
+        const result = await startDemo()
+        if (result.success) {
+            router.push("/inicio")
+            return
+        }
+        setError(result.message || "Não foi possível abrir o demo agora.")
+        setStartingDemo(false)
+    }
 
     const redirectAfterAuth = (isNewAccount = false) => {
         const pendingInvite = sessionStorage.getItem("finance-post-login-redirect")
@@ -23,7 +55,7 @@ export function useLoginViewModel() {
             return
         }
         // Conta nova: começa em Planejar, com o guiado de montar o plano.
-        router.push(isNewAccount ? "/plan" : "/")
+        router.push(isNewAccount ? "/plan" : "/inicio")
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -48,6 +80,11 @@ export function useLoginViewModel() {
                 setLoading(false)
                 return
             }
+            if (!acceptTerms) {
+                setError("Para criar a conta, aceite os Termos de uso e a Política de privacidade.")
+                setLoading(false)
+                return
+            }
             if (password.length < PASSWORD_MIN_LENGTH) {
                 setError(`A senha precisa ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`)
                 setLoading(false)
@@ -55,6 +92,15 @@ export function useLoginViewModel() {
             }
             const result = await registerUser(name, email, password)
             if (result.success) {
+                try {
+                    sessionStorage.removeItem(SIGNUP_INTENT_KEY)
+                    if (sessionStorage.getItem(FROM_DEMO_KEY)) {
+                        sessionStorage.removeItem(FROM_DEMO_KEY)
+                        trackEvent("demo_converted")
+                    }
+                } catch {
+                    // Sem sessionStorage, a conversão só não é contada.
+                }
                 redirectAfterAuth(true)
             } else {
                 setError(result.message || "Erro ao cadastrar")
@@ -64,7 +110,7 @@ export function useLoginViewModel() {
     }
 
     const toggleMode = () => {
-        setIsLogin(prev => !prev)
+        setIsLogin(!isLogin)
         setError("")
     }
 
@@ -79,6 +125,10 @@ export function useLoginViewModel() {
         setEmail,
         password,
         setPassword,
+        acceptTerms,
+        setAcceptTerms,
+        startingDemo,
+        handleStartDemo,
         handleSubmit,
         toggleMode,
         setError

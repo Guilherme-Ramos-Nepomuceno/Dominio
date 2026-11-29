@@ -36,6 +36,7 @@ export type EventName =
   | "feature_unlocked"
   | "guide_replayed"
   | "screen_viewed"
+  | "demo_converted"
 
 export type EventProperties = Record<string, string | number | boolean | null>
 

@@ -87,7 +87,7 @@ export function useTransferViewModel() {
         try {
             if (toMemberId) {
                 await transferToFamilyMember({ fromCardId, toMemberId, toCardId, amount: numAmount, description: description || undefined })
-                router.push("/")
+                router.push("/inicio")
                 return
             }
 
@@ -118,7 +118,7 @@ export function useTransferViewModel() {
                 cardId: toCardId,
             })
 
-            router.push("/")
+            router.push("/inicio")
         } finally {
             setIsSubmitting(false)
         }

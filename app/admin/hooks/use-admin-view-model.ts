@@ -72,7 +72,7 @@ export function useAdminViewModel() {
     getAdminMe().then((ok) => {
       if (cancelled) return
       if (!ok) {
-        router.replace("/")
+        router.replace("/inicio")
         return
       }
       setIsAdmin(true)

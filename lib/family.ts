@@ -138,3 +138,8 @@ export function createTransactionForFamilyMember(dto: CreateTransactionForFamily
         body: JSON.stringify({ ...dto, type: dto.type === "income" ? "INCOME" : "EXPENSE" }),
     })
 }
+
+// Sai do casal (sempre quem fez login, mesmo com a conta do casal ativa).
+export function leaveFamily(): Promise<null> {
+    return fetchApi("/family/leave", { method: "POST" })
+}

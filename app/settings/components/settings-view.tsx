@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState, type ReactNode } from "react"
-import { Moon, Sun, PencilSimple, Trash, SignOut, Target, CaretRight, Bank, ListChecks, ChartLineUp, Link as LinkIcon, Wallet, Lightning } from "@phosphor-icons/react"
+import { Moon, Sun, PencilSimple, Trash, SignOut, Target, CaretRight, Bank, ListChecks, ChartLineUp, Link as LinkIcon, Wallet, Lightning, UserMinus, LinkBreak, DownloadSimple, Devices } from "@phosphor-icons/react"
 import { AppLayout } from "@/components/layout/app-layout"
 import { PageHeader } from "@/components/ui/page-header"
 import { SectionTitle } from "@/app/plan/components/plan-ui"
@@ -24,6 +24,12 @@ import { useSettingsViewModel } from "../hooks/use-settings-view-model"
 import { CoupleSplitSetting } from "./couple-split-setting"
 import { NotificationsSection } from "./notifications-section"
 import { GuideSection } from "./guide-section"
+import { DeleteAccountSheet } from "./delete-account-sheet"
+import { useDeleteAccount } from "../hooks/use-delete-account"
+import { useLeaveCouple } from "../hooks/use-leave-couple"
+import { useDataExport } from "../hooks/use-data-export"
+import { useLogoutAll } from "../hooks/use-logout-all"
+import { useIsDemo } from "@/hooks/use-is-demo"
 
 // Para onde vai a sobra (ou o excesso) de uma semana — muda o limite das próximas.
 const CARRY_OVER_OPTIONS = [
@@ -99,6 +105,12 @@ export function SettingsView() {
         clearingData,
         isAdmin,
     } = useSettingsViewModel()
+    const deleteAccountVm = useDeleteAccount()
+    const leaveCoupleVm = useLeaveCouple()
+    const dataExportVm = useDataExport()
+    const logoutAllVm = useLogoutAll()
+    // Modo demo: some o que a API bloqueia (dados da conta, convite, push, exclusão).
+    const isDemo = useIsDemo()
     // Nome e email só viram campos ao tocar em "Editar"; Cancelar volta ao
     // que estava antes de abrir.
     const [profileBackup, setProfileBackup] = useState<typeof user>(null)
@@ -150,7 +162,7 @@ export function SettingsView() {
                                 <p className="truncate font-semibold text-foreground">{user.name || "Sem nome"}</p>
                                 <p className="truncate text-sm text-muted-foreground">{user.email}</p>
                             </div>
-                            {!editingProfile && (
+                            {!editingProfile && !isDemo && (
                                 <button
                                     type="button"
                                     onClick={() => setProfileBackup(user)}
@@ -374,7 +386,7 @@ export function SettingsView() {
                     <div className="space-y-3 py-3.5">
                         <p className="text-sm text-muted-foreground">
                             Conecte sua conta com a de outra pessoa por um link de convite. Vocês veem os gastos um do outro (somente
-                            leitura) e podem criar uma conta compartilhada do casal.
+                            leitura) e podem criar uma conta compartilhada do casal. Dá para sair do casal quando quiser.
                         </p>
 
                         {family?.members && family.members.length > 0 && (
@@ -401,7 +413,11 @@ export function SettingsView() {
                             </p>
                         )}
 
-                        {personalMembers.length < 2 && (
+                        {isDemo && (
+                            <p className="text-xs text-muted-foreground">No demo, convite e saída do casal ficam desligados.</p>
+                        )}
+
+                        {!isDemo && personalMembers.length < 2 && (
                             <button
                                 type="button"
                                 onClick={handleCreateInvite}
@@ -417,7 +433,7 @@ export function SettingsView() {
 
                         {personalMembers.length === 2 && hasCoupleAccount && <CoupleSplitSetting />}
 
-                        {personalMembers.length === 2 && !hasCoupleAccount && (
+                        {!isDemo && personalMembers.length === 2 && !hasCoupleAccount && (
                             <button
                                 type="button"
                                 onClick={handleCreateCoupleAccount}
@@ -428,19 +444,61 @@ export function SettingsView() {
                                 {creatingCoupleAccount ? "Criando..." : "Criar conta do casal"}
                             </button>
                         )}
+
+                        {!isDemo && leaveCoupleVm.canLeave && (
+                            <button
+                                type="button"
+                                onClick={() => leaveCoupleVm.setOpen(true)}
+                                className="flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-expense hover:bg-muted transition-colors"
+                            >
+                                <LinkBreak size={16} weight="bold" />
+                                Sair do casal
+                            </button>
+                        )}
                     </div>
                 </Section>
 
-                <NotificationsSection />
+                {!isDemo && <NotificationsSection />}
 
                 <GuideSection />
 
                 {/* Conta: sair e, por último, a ação irreversível */}
                 <Section id="settings-account" title="Conta">
+                    <button
+                        type="button"
+                        onClick={dataExportVm.download}
+                        disabled={dataExportVm.downloading}
+                        className="flex w-full items-center gap-3 py-3.5 text-left disabled:opacity-50"
+                    >
+                        <DownloadSimple size={20} className="shrink-0 text-muted-foreground" />
+                        <span>
+                            <span className="block text-sm font-medium text-foreground">
+                                {dataExportVm.downloading
+                                    ? "Preparando o arquivo..."
+                                    : dataExportVm.isCouple
+                                      ? "Baixar os dados da conta do casal"
+                                      : "Baixar meus dados"}
+                            </span>
+                            <span className="block text-xs text-muted-foreground">
+                                {dataExportVm.isCouple
+                                    ? "Um arquivo com tudo o que está na conta do casal."
+                                    : "Um arquivo com tudo o que está na sua conta. Senha e credenciais não entram."}
+                            </span>
+                        </span>
+                    </button>
                     <button type="button" onClick={handleLogout} className="flex w-full items-center gap-3 py-3.5 text-left">
                         <SignOut size={20} className="shrink-0 text-muted-foreground" />
                         <span className="text-sm font-medium text-foreground">Sair</span>
                     </button>
+                    {!isDemo && (
+                    <button type="button" onClick={() => logoutAllVm.setOpen(true)} className="flex w-full items-center gap-3 py-3.5 text-left">
+                        <Devices size={20} className="shrink-0 text-muted-foreground" />
+                        <span>
+                            <span className="block text-sm font-medium text-foreground">Sair de todos os aparelhos</span>
+                            <span className="block text-xs text-muted-foreground">Encerra a sessão em todo lugar, inclusive aqui.</span>
+                        </span>
+                    </button>
+                    )}
                     <button type="button" onClick={() => setShowClearDialog(true)} className="flex w-full items-center gap-3 py-3.5 text-left">
                         <Trash size={20} className="shrink-0 text-expense" />
                         <span>
@@ -448,8 +506,65 @@ export function SettingsView() {
                             <span className="block text-xs text-muted-foreground">Não dá para desfazer.</span>
                         </span>
                     </button>
+                    {!isDemo && (
+                    <button type="button" onClick={deleteAccountVm.openSheet} className="flex w-full items-center gap-3 py-3.5 text-left">
+                        <UserMinus size={20} className="shrink-0 text-expense" />
+                        <span>
+                            <span className="block text-sm font-medium text-expense">Excluir minha conta</span>
+                            <span className="block text-xs text-muted-foreground">Apaga a conta e todos os seus dados.</span>
+                        </span>
+                    </button>
+                    )}
                 </Section>
             </div>
+
+            <DeleteAccountSheet vm={deleteAccountVm} />
+
+            <AlertDialog open={logoutAllVm.open} onOpenChange={(open) => !logoutAllVm.leaving && logoutAllVm.setOpen(open)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Sair de todos os aparelhos?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Todas as sessões abertas, em qualquer celular ou computador, deixam de valer na hora, inclusive esta. Para usar de
+                            novo, é só entrar com o e-mail e a senha.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={logoutAllVm.leaving}>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={(e) => {
+                                e.preventDefault()
+                                logoutAllVm.confirm()
+                            }}
+                            disabled={logoutAllVm.leaving}
+                        >
+                            {logoutAllVm.leaving ? "Saindo..." : "Sair de todos"}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            <AlertDialog open={leaveCoupleVm.open} onOpenChange={(open) => !leaveCoupleVm.leaving && leaveCoupleVm.setOpen(open)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Sair do casal?</AlertDialogTitle>
+                        <AlertDialogDescription>{leaveCoupleVm.text}</AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={leaveCoupleVm.leaving}>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={(e) => {
+                                e.preventDefault()
+                                leaveCoupleVm.confirm()
+                            }}
+                            disabled={leaveCoupleVm.leaving}
+                            className="bg-destructive hover:bg-destructive/90 text-white"
+                        >
+                            {leaveCoupleVm.leaving ? "Saindo..." : "Sair do casal"}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
 
             <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
                 <AlertDialogContent>

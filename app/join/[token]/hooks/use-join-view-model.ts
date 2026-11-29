@@ -1,36 +1,31 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { acceptFamilyInvite } from "@/lib/family"
 
-type Status = "loading" | "success" | "error"
+// "confirm" primeiro: abrir o link não aceita nada. A pessoa lê o que passa a
+// ser compartilhado e só então aceita (consentimento explícito, PRD-002 5.5).
+type Status = "confirm" | "loading" | "success" | "error"
 
 export function useJoinViewModel(token: string) {
     const router = useRouter()
-    const [status, setStatus] = useState<Status>("loading")
+    const [status, setStatus] = useState<Status>("confirm")
     const [message, setMessage] = useState("")
 
-    useEffect(() => {
-        let cancelled = false
-
-        acceptFamilyInvite(token)
-            .then(() => {
-                if (cancelled) return
-                setStatus("success")
-                window.dispatchEvent(new Event("auth-change"))
-                setTimeout(() => router.push("/settings"), 1800)
-            })
-            .catch((error: any) => {
-                if (cancelled) return
-                setStatus("error")
-                setMessage(error?.message || "Não foi possível aceitar o convite.")
-            })
-
-        return () => {
-            cancelled = true
+    const accept = async () => {
+        if (status === "loading") return
+        setStatus("loading")
+        try {
+            await acceptFamilyInvite(token)
+            setStatus("success")
+            window.dispatchEvent(new Event("auth-change"))
+            setTimeout(() => router.push("/settings"), 1800)
+        } catch (error: any) {
+            setStatus("error")
+            setMessage(error?.message || "Não foi possível aceitar o convite.")
         }
-    }, [token, router])
+    }
 
-    return { status, message }
+    return { status, message, accept }
 }

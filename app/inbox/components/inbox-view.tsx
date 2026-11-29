@@ -36,7 +36,7 @@ export function InboxView() {
 
   return (
     <AppLayout>
-      <PageHeader back="/" title="A classificar" subtitle={subtitle} />
+      <PageHeader back="/inicio" title="A classificar" subtitle={subtitle} />
 
       {vm.isLoading ? (
         <SkeletonSection count={5} className="max-w-2xl mx-auto" />

@@ -3,7 +3,10 @@ import assert from "node:assert/strict"
 import { screenKey, screenLabel } from "../screens.ts"
 
 test("nome da tela sem ids nem query", () => {
-  assert.equal(screenKey("/"), "home")
+  // A home do app é /inicio (mesma chave "home" de antes, para o histórico do
+  // admin seguir contínuo); "/" é a página pública, fora da conta.
+  assert.equal(screenKey("/inicio"), "home")
+  assert.equal(screenKey("/"), null)
   assert.equal(screenKey("/plan"), "plan")
   assert.equal(screenKey("/plan/abc123"), "plan-group")
   assert.equal(screenKey("/week/"), "week")

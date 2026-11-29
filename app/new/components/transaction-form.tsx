@@ -344,7 +344,7 @@ export function TransactionForm() {
           description: "O valor foi enviado para a conta do parceiro.",
           variant: "success"
         })
-        router.push("/")
+        router.push("/inicio")
         return
       }
 
@@ -376,7 +376,7 @@ export function TransactionForm() {
         description: "Sua transação foi adicionada com sucesso.",
         variant: "success"
       })
-      router.push("/")
+      router.push("/inicio")
     } catch (error: any) {
       toast({
         title: "Erro ao salvar",
@@ -459,7 +459,7 @@ export function TransactionForm() {
           <Button
             type="button"
             variant="ghost"
-            onClick={() => router.push("/")}
+            onClick={() => router.push("/inicio")}
             className="text-sm text-muted-foreground"
           >
             Voltar
@@ -740,7 +740,7 @@ export function TransactionForm() {
               className="flex-1 min-w-0 h-12 px-2 sm:px-4 rounded-2xl text-muted-foreground truncate"
               onClick={() => {
                 toast({ title: "Operação cancelada", description: "O lançamento não foi salvo.", variant: "default" })
-                router.push("/")
+                router.push("/inicio")
               }}
             >
               Cancelar

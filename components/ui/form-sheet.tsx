@@ -91,18 +91,26 @@ export function SheetPrimaryButton({
   disabled,
   onClick,
   type = "submit",
+  tone = "default",
 }: {
   children: React.ReactNode
   disabled?: boolean
   onClick?: () => void
   type?: "submit" | "button"
+  // "destructive" só para ação que não volta (ex.: excluir a conta).
+  tone?: "default" | "destructive"
 }) {
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="w-full rounded-2xl bg-foreground py-3 text-sm font-semibold text-background hover:bg-foreground/90 transition-colors disabled:opacity-50"
+      className={cn(
+        "w-full rounded-2xl py-3 text-sm font-semibold transition-colors disabled:opacity-50",
+        tone === "destructive"
+          ? "bg-destructive text-white hover:bg-destructive/90"
+          : "bg-foreground text-background hover:bg-foreground/90",
+      )}
     >
       {children}
     </button>

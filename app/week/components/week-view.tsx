@@ -109,7 +109,7 @@ export function WeekView() {
 
   return (
     <AppLayout wide>
-      <PageHeader back="/"
+      <PageHeader back="/inicio"
         title="Minha semana"
         subtitle={week?.weekStart ? formatWeekRange(week.weekStart, week.weekEnd) : "Quanto ainda dá para gastar até domingo"}
       />

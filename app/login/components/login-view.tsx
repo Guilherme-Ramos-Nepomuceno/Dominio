@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { ArrowRight, WarningCircle } from "@phosphor-icons/react"
 import { cn } from "@/lib/utils"
@@ -25,6 +26,10 @@ export function LoginView() {
         setEmail,
         password,
         setPassword,
+        acceptTerms,
+        setAcceptTerms,
+        startingDemo,
+        handleStartDemo,
         handleSubmit,
         setError
     } = useLoginViewModel()
@@ -135,6 +140,29 @@ export function LoginView() {
                         )}
                     </label>
 
+                    {!isLogin && (
+                        <label className="flex items-start gap-3 text-sm text-muted-foreground">
+                            <input
+                                type="checkbox"
+                                checked={acceptTerms}
+                                onChange={(e) => setAcceptTerms(e.target.checked)}
+                                className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                                aria-label="Li e aceito os Termos de uso e a Política de privacidade"
+                            />
+                            <span>
+                                Li e aceito os{" "}
+                                <Link href="/termos" target="_blank" className="font-medium text-foreground underline underline-offset-4">
+                                    Termos de uso
+                                </Link>{" "}
+                                e a{" "}
+                                <Link href="/privacidade" target="_blank" className="font-medium text-foreground underline underline-offset-4">
+                                    Política de privacidade
+                                </Link>
+                                .
+                            </span>
+                        </label>
+                    )}
+
                     {error && (
                         <p className="flex items-start gap-2 text-sm text-expense" role="alert">
                             <WarningCircle weight="fill" size={16} className="mt-0.5 shrink-0" />
@@ -157,6 +185,19 @@ export function LoginView() {
                         )}
                     </button>
                 </form>
+
+                {/* Modo demo (PRD-002, 5.9): ver o app sem cadastro. */}
+                <div className="mt-8 border-t border-border pt-6 text-center">
+                    <p className="text-sm text-muted-foreground">Quer só dar uma olhada?</p>
+                    <button
+                        type="button"
+                        onClick={handleStartDemo}
+                        disabled={startingDemo}
+                        className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-full border border-border text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-60"
+                    >
+                        {startingDemo ? "Montando o demo..." : "Ver demo com dados de exemplo"}
+                    </button>
+                </div>
             </motion.div>
 
             <p className="mt-10 text-center text-xs text-muted-foreground">© 2026 {BRAND_NAME}</p>

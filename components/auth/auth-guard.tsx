@@ -3,23 +3,33 @@
 import { useEffect, useState } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { isAuthenticated } from "@/lib/auth"
+import { TermsGate } from "./terms-gate"
+
+// Só para quem não entrou: quem já tem sessão vai para a Home.
+const PUBLIC_ROUTES = ["/login"]
+// Abertas para todo mundo, com ou sem sessão, e sem pedir o aceite dos termos:
+// a página pública e os próprios termos. Saem prontas do servidor (o link
+// compartilhado precisa mostrar conteúdo, não uma tela vazia).
+const OPEN_ROUTES = ["/", "/termos", "/privacidade"]
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
     const router = useRouter()
     const pathname = usePathname()
     const [authorized, setAuthorized] = useState(false)
+    const isOpen = OPEN_ROUTES.includes(pathname)
+    const isPublic = PUBLIC_ROUTES.includes(pathname)
 
     useEffect(() => {
-        // Routes that don't satisfy auth
-        const publicRoutes = ["/login"]
+        if (isOpen) {
+            setAuthorized(true)
+            return
+        }
 
-        const isPublic = publicRoutes.includes(pathname)
         const isAuth = isAuthenticated()
 
         if (isPublic) {
-            // If user is logged in and tries to go to login, redirect to home
             if (isAuth) {
-                router.push("/")
+                router.push("/inicio")
                 return
             }
             setAuthorized(true)
@@ -36,12 +46,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         } else {
             setAuthorized(true)
         }
-    }, [pathname, router])
+    }, [pathname, router, isOpen, isPublic])
 
-    if (!authorized) {
-        // You can return a loading spinner here while checking
-        return null
-    }
+    if (isOpen) return <>{children}</>
+    if (!authorized) return null
+    if (isPublic) return <>{children}</>
 
-    return <>{children}</>
+    return <TermsGate>{children}</TermsGate>
 }

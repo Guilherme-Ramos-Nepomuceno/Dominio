@@ -376,7 +376,7 @@ export interface GuideScreen {
 // Telas com dicas, na ordem em que a pessoa costuma conhecê-las.
 export const GUIDE_SCREENS: GuideScreen[] = [
   { tour: PLAN_TOUR, title: "Planejar", description: "Como montar o plano do mês", href: "/plan" },
-  { tour: HOME_TOUR, title: "Home", description: "O número do dia e o registro rápido", href: "/" },
+  { tour: HOME_TOUR, title: "Home", description: "O número do dia e o registro rápido", href: "/inicio" },
   { tour: WEEK_TOUR, title: "Minha semana", description: "Limite da semana e valor por dia", href: "/week" },
   { tour: INBOX_TOUR, title: "Caixa de entrada", description: "Classificar com um toque", href: "/inbox" },
 ]
