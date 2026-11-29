@@ -21,13 +21,18 @@ const problems = []
 const results = await new ESLint({ cwd: root }).lintFiles(["."])
 const byRule = {}
 let errors = 0
+const noRuleDetails = []
 for (const r of results) {
   for (const m of r.messages) {
     if (m.severity === 2) errors++
-    else byRule[m.ruleId ?? "(sem regra)"] = (byRule[m.ruleId ?? "(sem regra)"] ?? 0) + 1
+    else {
+      byRule[m.ruleId ?? "(sem regra)"] = (byRule[m.ruleId ?? "(sem regra)"] ?? 0) + 1
+      if (!m.ruleId) noRuleDetails.push(`${path.relative(root, r.filePath)}:${m.line}: ${m.message}`)
+    }
   }
 }
 if (errors) problems.push(`lint com ${errors} erro(s): rode \`npm run lint\``)
+if (noRuleDetails.length) console.error("Avisos sem regra:\n" + noRuleDetails.map((d) => `  - ${d}`).join("\n"))
 
 const ceiling = baseline.lintWarnings ?? {}
 const lowered = []
