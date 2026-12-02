@@ -31,7 +31,7 @@ export async function apiPost<T = any>(request: APIRequestContext, token: string
 export async function login(page: import("@playwright/test").Page, account: { email: string; password: string }) {
   await page.goto("/login")
   await page.getByLabel("Email").fill(account.email)
-  await page.getByLabel("Senha").fill(account.password)
+  await page.getByRole("textbox", { name: /^Senha/ }).fill(account.password)
   await page.getByRole("button", { name: "Entrar" }).click()
   await page.waitForURL(/\/inicio$/)
 }

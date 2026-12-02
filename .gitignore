@@ -34,3 +34,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Quadro das telas (npm run telas)
+/.telas/

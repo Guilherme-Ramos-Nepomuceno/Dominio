@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { createAccount, PASSWORD, uniqueEmail } from "./support/accounts"
+import { createAccount, login, PASSWORD, uniqueEmail } from "./support/accounts"
 
 test.describe("Entrada no app", () => {
   test("cria a conta pela tela e cai em Planejar com o guiado", async ({ page }) => {
@@ -7,7 +7,7 @@ test.describe("Entrada no app", () => {
     await page.getByRole("tab", { name: "Criar conta" }).click()
     await page.getByLabel("Nome").fill("Pessoa Nova")
     await page.getByLabel("Email").fill(uniqueEmail("cadastro"))
-    await page.getByLabel("Senha").fill(PASSWORD)
+    await page.getByRole("textbox", { name: /^Senha/ }).fill(PASSWORD)
     await page.getByLabel("Li e aceito os Termos de uso e a Política de privacidade").check()
     await page.getByRole("button", { name: "Criar conta" }).click()
 
@@ -26,7 +26,7 @@ test.describe("Entrada no app", () => {
     await page.getByRole("tab", { name: "Criar conta" }).click()
     await page.getByLabel("Nome").fill("Pessoa Guiada")
     await page.getByLabel("Email").fill(uniqueEmail("guiado"))
-    await page.getByLabel("Senha").fill(PASSWORD)
+    await page.getByRole("textbox", { name: /^Senha/ }).fill(PASSWORD)
     await page.getByLabel("Li e aceito os Termos de uso e a Política de privacidade").check()
     await page.getByRole("button", { name: "Criar conta" }).click()
     await expect(page).toHaveURL(/\/plan/)
@@ -67,7 +67,7 @@ test.describe("Entrada no app", () => {
 
     await page.goto("/login")
     await page.getByLabel("Email").fill(account.email)
-    await page.getByLabel("Senha").fill(account.password)
+    await page.getByRole("textbox", { name: /^Senha/ }).fill(account.password)
     await page.getByRole("button", { name: "Entrar" }).click()
 
     await expect(page).toHaveURL(/\/inicio$/)
@@ -80,7 +80,7 @@ test.describe("Entrada no app", () => {
 
     await page.goto("/login")
     await page.getByLabel("Email").fill(account.email)
-    await page.getByLabel("Senha").fill("senha-errada-000")
+    await page.getByRole("textbox", { name: /^Senha/ }).fill("senha-errada-000")
     await page.getByRole("button", { name: "Entrar" }).click()
 
     await expect(page.getByRole("alert")).toBeVisible()
@@ -90,5 +90,17 @@ test.describe("Entrada no app", () => {
   test("sem sessão, uma tela protegida volta para o login", async ({ page }) => {
     await page.goto("/plan")
     await expect(page).toHaveURL(/\/login/)
+  })
+
+  test("quem saiu e abre a raiz vai para o login, não para a página pública", async ({ page, request }) => {
+    const account = await createAccount(request)
+    await login(page, account)
+
+    await page.goto("/settings")
+    await page.getByRole("button", { name: "Sair", exact: true }).first().click()
+    await expect(page).toHaveURL(/\/login/)
+
+    await page.goto("/")
+    await expect(page).toHaveURL(/\/login$/)
   })
 })

@@ -12,7 +12,9 @@
     "test": "node --no-warnings --test \"lib/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "stack": "node scripts/local-stack.mjs up",
-    "test:all": "node scripts/local-stack.mjs test"
+    "test:all": "node scripts/local-stack.mjs test",
+    "telas": "node scripts/telas.mjs",
+    "telas:aceitar": "node scripts/telas.mjs aceitar"
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",

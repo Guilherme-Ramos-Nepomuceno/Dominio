@@ -1,0 +1,351 @@
+<!doctype html>
+<!-- Modelo do quadro do `npm run telas`. O script troca o marcador de dados
+     pelo manifesto e grava em .telas/index.html (abre direto do disco). -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Domínio · telas</title>
+<style>
+:root{color-scheme:light;--bg:#e6e7ea;--dot:#c9cbd0;--panel:#fff;--line:#dfe0e3;--ink:#1c1d20;--mute:#6a6d74;--hover:#f2f3f5;--acc:#0d8bff;--accs:#e3f1ff;--err:#e5484d;--chg:#d97706;--chgs:#fdf0dc;--new:#0d8bff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16171a;--dot:#2a2b30;--panel:#212226;--line:#33343a;--ink:#ececee;--mute:#9b9da4;--hover:#2b2c31;--accs:#12324f;--chgs:#3b2a10;--chg:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:240px minmax(0,1fr) 280px;height:100%}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
+.meta{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:0;background:none;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap;color:var(--mute)}
+.seg button:hover{background:var(--hover)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.seg button .n{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--chg);color:#fff;font-size:11px;font-weight:600}
+.zoom{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.zoom button{background:none;border:0;padding:6px 10px;cursor:pointer;min-width:32px}
+.zoom button:hover{background:var(--hover)}
+.zoom output{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;color:var(--mute)}
+aside{background:var(--panel);overflow:auto}
+.layers{border-right:1px solid var(--line);padding:10px 8px}
+.layers input{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--bg);margin-bottom:6px}
+.layers h3{margin:12px 8px 4px;font-size:11px;font-weight:600;color:var(--mute)}
+.layers button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:5px 8px;cursor:pointer}
+.layers button:hover{background:var(--hover)}
+.layers button.sel{background:var(--accs);color:var(--acc)}
+.layers button svg{flex:none;opacity:.5}
+.layers button span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:10.5px;font-weight:600;border-radius:4px;padding:0 5px;white-space:nowrap}
+.tag.mudou{background:var(--chgs);color:var(--chg)}
+.tag.nova{background:var(--accs);color:var(--new)}
+.tag.err{color:var(--err)}
+.tag.falhou{background:var(--err);color:#fff}
+.inspect{border-left:1px solid var(--line);padding:16px}
+.inspect h2{font-size:18px;margin:0 0 2px;letter-spacing:-.01em}
+.mono{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--mute);overflow-wrap:anywhere}
+.inspect dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:14px 0}
+.inspect dt{color:var(--mute)}
+.inspect dd{margin:0;text-align:right}
+.box{border-radius:8px;padding:10px;font-size:12px;overflow-wrap:anywhere;margin-top:10px}
+.box.err{background:color-mix(in srgb,var(--err) 10%,transparent);color:var(--err)}
+.box.chg{background:var(--chgs);color:var(--chg)}
+.box.info{background:var(--hover);color:var(--mute)}
+.btn{display:block;width:100%;text-align:center;border-radius:8px;padding:9px 12px;margin-top:8px;cursor:pointer;text-decoration:none;border:1px solid var(--line);background:none}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.hint{color:var(--mute);font-size:12px;margin-top:16px;line-height:1.8}
+.inspect ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:12px}
+kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+#stage{position:relative;overflow:hidden;cursor:grab;touch-action:none;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px)}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;--inv:1}
+#world.anim{transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+.sec{position:absolute;transform:translateY(-100%);overflow:hidden;text-overflow:ellipsis;padding-bottom:calc(34px*var(--inv));font-size:calc(17px*var(--inv));font-weight:600;white-space:nowrap;pointer-events:none}
+.sec small{color:var(--mute);font-weight:400;font-size:1em}
+.frame{position:absolute;cursor:pointer}
+.frame .lbl{position:absolute;bottom:100%;left:0;max-width:100%;padding-bottom:calc(7px*var(--inv));font-size:calc(12px*var(--inv));color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:calc(6px*var(--inv));pointer-events:none}
+.frame .lbl .tag{font-size:calc(10.5px*var(--inv));padding:0 calc(5px*var(--inv));border-radius:calc(4px*var(--inv))}
+.tiny .frame .lbl{display:none}
+.tiny .sec{padding-bottom:calc(10px*var(--inv))}
+.frame img,.frame .fail{display:block;width:100%;border-radius:4px;background:#f0f3f4;box-shadow:0 0 0 1px rgb(0 0 0/.06),0 2px 8px rgb(0 0 0/.08);user-select:none}
+.frame .fail{height:100%;display:grid;place-items:center;padding:32px;text-align:center;color:var(--err);background:var(--panel);font-size:18px}
+.frame.mudou img{box-shadow:0 0 0 calc(2px*var(--inv)) var(--chg)}
+.frame.nova img{box-shadow:0 0 0 calc(2px*var(--inv)) var(--new)}
+.frame:hover img{box-shadow:0 0 0 calc(1.5px*var(--inv)) var(--acc)}
+.frame.sel img{box-shadow:0 0 0 calc(2.5px*var(--inv)) var(--acc)}
+.dim .frame:not(.hit){opacity:.15}
+.chgbox{position:absolute;z-index:1;pointer-events:none;outline:calc(2px*var(--inv)) dashed var(--chg);outline-offset:calc(4px*var(--inv));border-radius:4px;min-width:6px;min-height:6px}.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;pointer-events:none;text-align:center;padding:24px}
+#viewer{position:fixed;inset:0;z-index:5;background:rgb(10 11 13/.94);display:grid;grid-template-rows:auto 1fr;justify-items:center;padding:12px 16px 16px}
+#viewer .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#fff;width:min(100%,900px);padding-bottom:12px}
+#viewer .bar .t{flex:1;min-width:160px}
+#viewer .bar strong{font-size:15px}
+#viewer .bar .t span{color:#a9acb3;font-size:12px;display:block}
+#viewer .bar>button,#viewer .vseg button{background:rgb(255 255 255/.1);border:0;color:#fff;border-radius:8px;min-width:36px;height:34px;padding:0 10px;cursor:pointer}
+#viewer .bar>button:hover,#viewer .vseg button:hover{background:rgb(255 255 255/.2)}
+#viewer .vseg{display:flex;gap:2px}
+#viewer .vseg button[aria-pressed=true]{background:#fff;color:#111}
+#viewer .vseg button:disabled{opacity:.35;cursor:default}
+#slider{width:140px;accent-color:var(--chg)}
+.device{background:#0b0b0c;box-shadow:0 0 0 2px #2b2c30,0 30px 80px rgb(0 0 0/.5);display:flex;flex-direction:column}
+.device.celular{border-radius:calc(44px*var(--k));padding:calc(10px*var(--k))}
+.device.celular .scr{border-radius:calc(34px*var(--k))}
+.device.desktop{border-radius:10px;padding:0 0 0;overflow:hidden}
+.device.desktop::before{content:"";height:28px;flex:none;background:#2a2b2f radial-gradient(circle at 16px 14px,#ff5f57 5px,transparent 5.5px),radial-gradient(circle at 34px 14px,#febc2e 5px,transparent 5.5px) #2a2b2f;background-repeat:no-repeat}
+.scr{flex:1;overflow-y:auto;overscroll-behavior:contain;background:#f0f3f4;scrollbar-width:thin}
+.layersv{position:relative}
+.layersv img{display:block;width:100%}
+.layersv .before{position:absolute;left:0;top:0;width:100%;clip-path:inset(0 calc(100% - var(--p,50%)) 0 0)}
+.layersv .split{position:absolute;top:0;bottom:0;left:var(--p,50%);width:2px;background:var(--chg);box-shadow:0 0 0 1px rgb(0 0 0/.2)}
+.layersv .mask{position:absolute;left:0;top:0;width:100%;mix-blend-mode:multiply}
+.vlabels{display:flex;justify-content:space-between;width:100%;color:#a9acb3;font-size:12px;padding-top:6px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.layers,.inspect{display:none}.meta{display:none}}
+@media(max-width:600px){.brand span,.zoom output,#zOut,#zIn{display:none}}
+@media(prefers-reduced-motion:reduce){#world.anim{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><i>D</i><span>Domínio · telas</span></div>
+    <span class="meta" id="meta"></span>
+    <span class="spacer"></span>
+    <div class="seg" id="segDevice" role="group" aria-label="Tamanho">
+      <button data-v="celular">Celular</button><button data-v="desktop">Desktop</button>
+    </div>
+    <div class="seg" id="segTheme" role="group" aria-label="Tema">
+      <button data-v="claro">Claro</button><button data-v="escuro">Escuro</button>
+    </div>
+    <div class="seg" id="segFilter" role="group" aria-label="Filtro">
+      <button data-v="todas">Todas</button><button data-v="mudaram">Mudaram<span class="n" id="nChg"></span></button>
+    </div>
+    <div class="zoom">
+      <button id="zOut" aria-label="Diminuir zoom">−</button>
+      <output id="zVal">100%</output>
+      <button id="zIn" aria-label="Aumentar zoom">+</button>
+      <button id="zFit" title="Ver tudo (tecla 0)">Tudo</button>
+    </div>
+  </header>
+  <aside class="layers">
+    <input id="q" type="search" placeholder="Buscar tela ou rota" aria-label="Buscar tela">
+    <nav id="list"></nav>
+  </aside>
+  <main id="stage"><div id="world"></div><div class="empty" id="empty" hidden></div></main>
+  <aside class="inspect" id="inspect"></aside>
+</div>
+<div id="viewer" hidden>
+  <div class="bar">
+    <button id="vPrev" aria-label="Tela anterior">‹</button>
+    <div class="t"><strong id="vTitle"></strong><span id="vSub"></span></div>
+    <div class="vseg" id="vMode">
+      <button data-m="atual">Atual</button><button data-m="comparar">Antes e depois</button><button data-m="diff">Diferenças</button>
+    </div>
+    <input type="range" id="slider" min="0" max="100" value="50" aria-label="Posição da comparação" hidden>
+    <button id="vNext" aria-label="Próxima tela">›</button>
+    <button id="vClose" aria-label="Fechar">✕</button>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center">
+    <div class="device" id="device"><div class="scr" id="scr"><div class="layersv" id="vLayers"></div></div></div>
+    <div class="vlabels" id="vLabels" hidden><span>← antes (base)</span><span>depois (atual) →</span></div>
+  </div>
+</div>
+<script>
+{
+const D=/*__DADOS__*/null
+const $=id=>document.getElementById(id)
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+const stage=$("stage"),world=$("world")
+const ico='<svg width="12" height="14" viewBox="0 0 12 14"><rect x=".75" y=".75" width="10.5" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+const icoScene='<svg width="12" height="14" viewBox="0 0 12 14"><rect x=".75" y=".75" width="10.5" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="7" width="7" height="5" rx="1" fill="currentColor"/></svg>'
+const store={get(k,d){try{return localStorage.getItem("telas:"+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem("telas:"+k,v)}catch(e){}}}
+let st={device:store.get("device","celular"),theme:store.get("theme","claro"),filter:store.get("filter","todas")}
+let S={x:0,y:0,z:.3},list=[],byId={},sel=null,bounds={x:0,y:0,w:1,h:1},vi=-1,mode="atual"
+const vkey=()=>`${st.device}-${st.theme}`
+const V=s=>s.variants[vkey()]
+const changed=v=>v&&(v.status==="mudou"||v.status==="nova")
+const statusTag=v=>!v?"":v.failed?'<span class="tag falhou">falhou</span>':v.status==="mudou"?'<span class="tag mudou">mudou</span>':v.status==="nova"?'<span class="tag nova">nova</span>':""
+
+function apply(){
+  world.style.transform=`translate(${S.x}px,${S.y}px) scale(${S.z})`
+  world.style.setProperty("--inv",1/S.z)
+  world.classList.toggle("tiny",S.z<.12)
+  const g=Math.max(8,24*S.z*(S.z<.4?2.5:1))
+  stage.style.backgroundSize=`${g}px ${g}px`
+  stage.style.backgroundPosition=`${S.x}px ${S.y}px`
+  $("zVal").textContent=Math.round(S.z*100)+"%"
+}
+function animate(){world.classList.add("anim");clearTimeout(animate.t);animate.t=setTimeout(()=>world.classList.remove("anim"),380)}
+function zoomAt(f,cx,cy){const z=Math.min(3,Math.max(.02,S.z*f)),k=z/S.z;S.x=cx-(cx-S.x)*k;S.y=cy-(cy-S.y)*k;S.z=z;apply()}
+function zoomCenter(f){animate();zoomAt(f,stage.clientWidth/2,stage.clientHeight/2)}
+function fit(r,pad=56){const W=stage.clientWidth,H=stage.clientHeight,z=Math.min(1,(W-pad*2)/r.w,(H-pad*2)/r.h);S.z=z;S.x=(W-r.w*z)/2-r.x*z;S.y=(H-r.h*z)/2-r.y*z;animate();apply()}
+function fitTop(w){const W=stage.clientWidth,z=Math.min(1,(W-112)/w);S.z=z;S.x=56;S.y=100;animate();apply()}
+function focusFrame(s){const v=V(s),W=stage.clientWidth,H=stage.clientHeight,fw=v.width||390,z=Math.min(.9,(H-120)/Math.min(v.height||900,1600),(W-80)/fw);S.z=z;S.x=W/2-(s.x+fw/2)*z;S.y=70-s.y*z;animate();apply()}
+
+// Seções em prateleiras: lado a lado até uma largura, depois desce.
+function layout(){
+  const fw=st.device==="celular"?390:1440,GAP=st.device==="celular"?90:160,SECGAP=fw*2,SHELF=fw*21,ROWGAP=st.device==="celular"?380:900
+  let x0=0,y0=0,shelfH=0,html="",maxW=0,firstW=0
+  list=D.screens.filter(s=>V(s)&&(st.filter==="todas"||changed(V(s))))
+  for(const sec of D.sections){
+    const items=list.filter(s=>s.section===sec);if(!items.length)continue
+    const w=items.length*(fw+GAP)-GAP,h=Math.max(...items.map(s=>V(s).height||500))
+    if(x0>0&&x0+w>SHELF){x0=0;y0+=shelfH+ROWGAP;shelfH=0}
+    html+=`<div class="sec" style="left:${x0}px;top:${y0}px;max-width:${w+SECGAP-60}px">${esc(sec)} <small>${items.length}</small></div>`
+    items.forEach((s,i)=>{
+      const v=V(s);s.x=x0+i*(fw+GAP);s.y=y0
+      const cls=[v.status,s===sel?"sel":""].join(" ")
+      const box=v.status==="mudou"&&v.box?`<div class="chgbox" style="left:${v.box.x*100}%;top:${v.box.y*100}%;width:${v.box.w*100}%;height:${v.box.h*100}%"></div>`:""
+      const body=box+(v.failed?`<div class="fail" style="height:500px">Não abriu: ${esc(v.failed)}</div>`:`<img src="atual/${esc(v.file)}" width="${v.width}" height="${v.height}" alt="${esc(s.title)}" decoding="async" draggable="false">`)
+      html+=`<div class="frame ${cls}" data-id="${esc(s.id)}" style="left:${s.x}px;top:${s.y}px;width:${fw}px"><div class="lbl"><span>${esc(s.title)}</span>${statusTag(v)}${v.errors?.length?`<span class="tag err">● ${v.errors.length} erro</span>`:""}</div>${body}</div>`
+    })
+    // Visão inicial: as primeiras telas da primeira seção, num zoom legível.
+    if(!firstW)firstW=Math.min(w,(st.device==="celular"?5:2)*(fw+GAP)-GAP)
+    x0+=w+SECGAP;maxW=Math.max(maxW,x0-SECGAP);shelfH=Math.max(shelfH,h)
+  }
+  world.innerHTML=html;bounds={x:0,y:-200,w:Math.max(1,maxW),h:y0+shelfH+200}
+  $("empty").hidden=!!list.length
+  $("empty").textContent=st.filter==="mudaram"?"Nenhuma tela mudou nesta variante desde a base.":"Nada capturado nesta variante."
+  return firstW
+}
+function renderList(){
+  const q=$("q").value.trim().toLowerCase()
+  const hit=s=>!q||s.title.toLowerCase().includes(q)||s.route.toLowerCase().includes(q)||s.id.includes(q)
+  world.classList.toggle("dim",!!q)
+  document.querySelectorAll(".frame").forEach(f=>f.classList.toggle("hit",hit(byId[f.dataset.id])))
+  $("list").innerHTML=D.sections.map(sec=>{
+    const it=list.filter(s=>s.section===sec&&hit(s));if(!it.length)return""
+    return `<h3>${esc(sec)}</h3>`+it.map(s=>{const v=V(s);return `<button data-id="${esc(s.id)}" class="${s===sel?"sel":""}">${s.kind==="cena"?icoScene:ico}<span>${esc(s.title)}</span>${statusTag(v)}${v.errors?.length?'<span class="tag err">●</span>':""}</button>`}).join("")
+  }).join("")||`<p class="hint">Nenhuma tela${q?` com “${esc(q)}”`:""}.</p>`
+}
+function fmtDate(iso){if(!iso)return"";const d=new Date(iso);return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
+function renderInspect(){
+  const el=$("inspect")
+  if(!sel){
+    const fails=D.screens.flatMap(s=>Object.entries(s.variants).filter(([,v])=>v.failed).map(([k,v])=>`${esc(s.title)} (${esc(k)}): ${esc(v.failed)}`))
+    el.innerHTML=`<h2>Visão geral</h2><dl>
+      <dt>Capturado</dt><dd>${esc(fmtDate(D.capturedAt))}</dd>
+      <dt>Branch</dt><dd class="mono">${esc(D.git?.branch)} ${esc(D.git?.rev)}${D.git?.dirty?" *":""}</dd>
+      <dt>Base</dt><dd>${esc(fmtDate(D.baseCapturedAt))||"—"}</dd>
+      <dt>Telas</dt><dd>${D.screens.length}</dd></dl>
+      ${D.removed?.length?`<div class="box chg"><strong>Saíram desde a base</strong><br>${D.removed.map(r=>esc(r.title)).join(", ")}</div>`:""}
+      ${fails.length?`<div class="box err"><strong>Não abriram</strong><br>${fails.join("<br>")}</div>`:""}
+      ${D.skipped?.length?`<div class="box info"><strong>Fora do quadro</strong><ul>${D.skipped.map(s=>`<li>${esc(s.title)} <span class="mono">${esc(s.route)}</span>: ${esc(s.reason)}</li>`).join("")}</ul></div>`:""}
+      <div class="hint">Clique numa tela para ver detalhes; duplo clique abre.<br><kbd>Ctrl</kbd> + rolagem: zoom · arrastar: mover<br><kbd>0</kbd> tudo · <kbd>C</kbd> celular/desktop · <kbd>T</kbd> tema · <kbd>M</kbd> só o que mudou<br><kbd>Enter</kbd> abrir · <kbd>←</kbd> <kbd>→</kbd> trocar de tela<br><br>Mudanças certas? <span class="mono">npm run telas:aceitar</span></div>`
+    return
+  }
+  const s=sel,v=V(s)
+  el.innerHTML=`<h2>${esc(s.title)}</h2><div class="mono">${esc(v.finalPath||s.route)}</div>
+  <dl><dt>Tipo</dt><dd>${s.kind==="cena"?"Cena (abre por cima)":"Tela"}</dd><dt>Seção</dt><dd>${esc(s.section)}</dd><dt>Variante</dt><dd>${esc(st.device)}, ${esc(st.theme)}</dd>${v.height?`<dt>Tamanho</dt><dd>${v.width} × ${v.height}</dd>`:""}</dl>
+  ${v.status==="mudou"?`<div class="box chg"><strong>Mudou desde a base</strong><br>${(v.ratio*100).toFixed(v.ratio<.01?2:1)}% dos pixels${v.box?` · ${v.box.y<.33?"no topo":v.box.y<.66?"no meio":"embaixo"}`:""}${v.before&&v.before.height!==v.height?` · altura ${v.before.height} → ${v.height}`:""}</div>`:v.status==="nova"?`<div class="box chg">Tela nova: não existia na base.</div>`:""}
+  ${v.failed?`<div class="box err"><strong>Não abriu</strong><br>${esc(v.failed)}</div>`:""}
+  ${v.errors?.length?`<div class="box err"><strong>Console</strong><br>${v.errors.map(esc).join("<br>")}</div>`:`<p class="hint">Nenhum erro no console.</p>`}
+  ${v.failed?"":`<button class="btn primary" id="openV">${v.status==="mudou"?"Comparar antes e depois":"Abrir"}</button>`}
+  <a class="btn" href="${esc(D.web+(v.finalPath||s.route))}" target="_blank" rel="noopener">Abrir no app local ↗</a>`
+  const b=$("openV");if(b)b.onclick=()=>openViewer(s,v.status==="mudou"?"comparar":"atual")
+}
+function select(s,{move=false}={}){
+  sel=s
+  document.querySelectorAll(".frame").forEach(f=>f.classList.toggle("sel",!!s&&f.dataset.id===s.id))
+  if(s&&move)focusFrame(s)
+  renderList();renderInspect()
+}
+function openable(){return list.filter(s=>!V(s).failed)}
+function openViewer(s,m){const o=openable();vi=o.indexOf(s);if(vi<0)return;mode=m||(V(s).status==="mudou"?"comparar":"atual");select(s);$("viewer").hidden=false;showV()}
+function showV(){
+  const s=openable()[vi],v=V(s),hasBefore=v.status==="mudou"&&v.before
+  if(!hasBefore)mode="atual"
+  $("vTitle").textContent=s.title
+  $("vSub").textContent=`${v.finalPath||s.route} · ${vi+1} de ${openable().length} · ${st.device}, ${st.theme}`+(v.status==="mudou"?" · mudou":v.status==="nova"?" · nova":"")+(v.errors?.length?` · ${v.errors.length} erro no console`:"")
+  document.querySelectorAll("#vMode button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.m===mode);b.disabled=b.dataset.m!=="atual"&&!hasBefore})
+  $("slider").hidden=mode!=="comparar";$("vLabels").hidden=mode!=="comparar"
+  let h=`<img src="atual/${esc(v.file)}" alt="${esc(s.title)}">`
+  if(mode==="comparar")h+=`<img class="before" src="base/${esc(v.before.file)}" alt="Antes"><div class="split"></div>`
+  if(mode==="diff"&&v.mask)h+=`<img class="mask" src="diff/${esc(v.mask)}" alt="">`
+  $("vLayers").innerHTML=h;$("vLayers").style.setProperty("--p",$("slider").value+"%");sizeV()
+  // Comparando: já rola até onde mudou.
+  const scr=$("scr");scr.scrollTop=mode!=="atual"&&v.box?Math.max(0,v.box.y*v.height*(scr.clientWidth/v.width)-80):0
+  try{history.replaceState(null,"","#tela-"+s.id)}catch(e){}
+}
+function sizeV(){
+  const s=openable()[vi];if(!s)return
+  const w=st.device==="celular"?390:1440,vh=st.device==="celular"?844:900,chrome=st.device==="celular"?20:28
+  const k=Math.min(1,(innerHeight-130)/(vh+chrome),(innerWidth-32)/(w+(st.device==="celular"?20:0)))
+  const d=$("device");d.className="device "+st.device;d.style.setProperty("--k",k)
+  d.style.width=(w*k+(st.device==="celular"?20*k:0))+"px";d.style.height=(vh*k+chrome*(st.device==="celular"?k:1))+"px"
+  $("vLabels").style.width=d.style.width
+}
+function stepV(d){const o=openable();vi=(vi+d+o.length)%o.length;select(o[vi]);showV()}
+function closeV(){$("viewer").hidden=true;try{history.replaceState(null,"",location.pathname)}catch(e){}}
+
+function setSeg(id,val){document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===val))}
+function refresh({keepView=false}={}){
+  document.documentElement.dataset.theme=st.theme==="escuro"?"dark":"light"
+  setSeg("segDevice",st.device);setSeg("segTheme",st.theme);setSeg("segFilter",st.filter)
+  const n=D.screens.filter(s=>changed(V(s))).length;$("nChg").textContent=n;$("nChg").hidden=!n
+  const firstW=layout()
+  if(sel&&!list.includes(sel))sel=null
+  renderList();renderInspect()
+  if(sel)focusFrame(sel);else if(!keepView)fitTop(firstW||1200)
+  if(!$("viewer").hidden){const o=openable();vi=Math.max(0,o.indexOf(sel));if(o.length)showV();else closeV()}
+}
+function setSt(k,v){if(st[k]===v)return;st[k]=v;store.set(k,v);refresh()}
+document.querySelectorAll("#segDevice button").forEach(b=>b.onclick=()=>setSt("device",b.dataset.v))
+document.querySelectorAll("#segTheme button").forEach(b=>b.onclick=()=>setSt("theme",b.dataset.v))
+document.querySelectorAll("#segFilter button").forEach(b=>b.onclick=()=>setSt("filter",b.dataset.v))
+document.querySelectorAll("#vMode button").forEach(b=>b.onclick=()=>{if(b.disabled)return;mode=b.dataset.m;showV()})
+$("slider").oninput=e=>$("vLayers").style.setProperty("--p",e.target.value+"%")
+
+// Ponteiro: arrastar move, pinça dá zoom, clique sem arrastar seleciona.
+const pts=new Map();let moved=false,pinch=0
+stage.addEventListener("pointerdown",e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}stage.classList.add("drag")})
+stage.addEventListener("pointermove",e=>{
+  const p=pts.get(e.pointerId);if(!p)return
+  if(pts.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;S.x+=dx;S.y+=dy;apply()}
+  p.x=e.clientX;p.y=e.clientY
+  if(pts.size===2){moved=true;const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=stage.getBoundingClientRect();if(pinch)zoomAt(d/pinch,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch=d}
+})
+stage.addEventListener("pointerup",e=>{
+  pts.delete(e.pointerId);if(pts.size<2)pinch=0;if(pts.size)return;stage.classList.remove("drag")
+  if(moved)return
+  const f=document.elementFromPoint(e.clientX,e.clientY)?.closest(".frame"),s=f&&byId[f.dataset.id]
+  if(!s){select(null);return}
+  if(matchMedia("(max-width:900px)").matches||(e.pointerType==="touch"&&sel===s))openViewer(s);else select(s)
+})
+stage.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);stage.classList.remove("drag")})
+stage.addEventListener("dblclick",e=>{const f=e.target.closest(".frame");if(f)openViewer(byId[f.dataset.id])})
+stage.addEventListener("wheel",e=>{
+  e.preventDefault();const r=stage.getBoundingClientRect()
+  if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.0025*(e.deltaMode?30:1)),e.clientX-r.left,e.clientY-r.top)
+  else{S.x-=e.shiftKey?e.deltaY:e.deltaX;S.y-=e.shiftKey?0:e.deltaY;apply()}
+},{passive:false})
+$("zIn").onclick=()=>zoomCenter(1.25);$("zOut").onclick=()=>zoomCenter(.8);$("zFit").onclick=()=>fit(bounds)
+$("q").oninput=renderList
+$("list").onclick=e=>{const b=e.target.closest("button[data-id]");if(b)select(byId[b.dataset.id],{move:true})}
+$("vPrev").onclick=()=>stepV(-1);$("vNext").onclick=()=>stepV(1);$("vClose").onclick=closeV
+$("viewer").addEventListener("click",e=>{if(e.target.id==="viewer")closeV()})
+addEventListener("resize",()=>{if(!$("viewer").hidden)sizeV()})
+addEventListener("keydown",e=>{
+  if(e.target.matches("input,select"))return
+  const k=e.key.toLowerCase()
+  if(k==="c")return setSt("device",st.device==="celular"?"desktop":"celular")
+  if(k==="t")return setSt("theme",st.theme==="claro"?"escuro":"claro")
+  if(k==="m")return setSt("filter",st.filter==="todas"?"mudaram":"todas")
+  if(!$("viewer").hidden){if(e.key==="Escape")closeV();if(e.key==="ArrowRight")stepV(1);if(e.key==="ArrowLeft")stepV(-1);return}
+  if(e.key==="+"||e.key==="=")zoomCenter(1.25)
+  else if(e.key==="-")zoomCenter(.8)
+  else if(e.key==="0")fit(bounds)
+  else if(e.key==="Enter"&&sel)openViewer(sel)
+  else if(e.key==="Escape")select(null)
+  else if(sel&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){const i=list.indexOf(sel),n=list[(i+(e.key==="ArrowRight"?1:-1)+list.length)%list.length];select(n,{move:true})}
+})
+
+D.screens.forEach(s=>byId[s.id]=s)
+$("meta").textContent=`${D.screens.length} telas · capturado ${fmtDate(D.capturedAt)} · ${D.git?.branch||""}`
+refresh()
+const h=location.hash.match(/^#tela-([\w-]+)$/);if(h&&byId[h[1]]&&V(byId[h[1]]))openViewer(byId[h[1]])
+apply()
+}
+</script>
+</body>
+</html>

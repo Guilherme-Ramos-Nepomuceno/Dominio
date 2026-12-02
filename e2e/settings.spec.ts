@@ -53,7 +53,7 @@ test.describe("Excluir minha conta", () => {
     expect(sql(`SELECT COUNT(*) FROM "Category" WHERE "userId" = ${q(account.id)}`)).toBe("0")
 
     await page.getByLabel("Email").fill(account.email)
-    await page.getByLabel("Senha").fill(account.password)
+    await page.getByRole("textbox", { name: /^Senha/ }).fill(account.password)
     await page.getByRole("button", { name: "Entrar" }).click()
     await expect(page.getByText("E-mail ou senha incorretos.")).toBeVisible()
   })

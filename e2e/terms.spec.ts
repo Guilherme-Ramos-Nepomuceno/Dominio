@@ -20,7 +20,7 @@ test.describe("Termos e sessão", () => {
     await page.getByRole("tab", { name: "Criar conta" }).click()
     await page.getByLabel("Nome").fill("Sem Aceite")
     await page.getByLabel("Email").fill(email)
-    await page.getByLabel("Senha").fill(PASSWORD)
+    await page.getByRole("textbox", { name: /^Senha/ }).fill(PASSWORD)
     await page.getByRole("button", { name: "Criar conta" }).click()
 
     await expect(page.getByText("Para criar a conta, aceite os Termos de uso e a Política de privacidade.")).toBeVisible()
