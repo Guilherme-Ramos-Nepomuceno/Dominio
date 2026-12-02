@@ -100,6 +100,9 @@ export const SCENES = [
   { id: "regras-nova", route: "/rules", title: "Nova regra", section: "Organização", steps: [plus("Nova regra")] },
   { id: "inbox-aceitar", route: "/inbox", title: "Aceitar sugestões", section: "Dia a dia", skip: "só aparece com 2+ grupos de sugestão; depende da data do demo" },
 
+  // IA
+  { id: "assistente-conversas", route: "/assistant", title: "Conversas do assistente (celular)", section: "IA", skip: "o assistente fica desligado no demo" },
+
   // Conta
   { id: "excluir-conta", route: "/settings", title: "Excluir minha conta", section: "Conta", skip: "escondido no demo" },
 ]
