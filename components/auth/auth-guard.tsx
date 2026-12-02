@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter, usePathname } from "next/navigation"
-import { isAuthenticated } from "@/lib/auth"
+import { isAuthenticated, isReturningVisitor } from "@/lib/auth"
 import { TermsGate } from "./terms-gate"
 
 // Só para quem não entrou: quem já tem sessão vai para a Home.
@@ -20,12 +20,18 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     const isPublic = PUBLIC_ROUTES.includes(pathname)
 
     useEffect(() => {
+        const isAuth = isAuthenticated()
+
         if (isOpen) {
+            // Quem já usa o app e saiu volta para o login, não para a página
+            // pública (que fica para quem nunca entrou neste navegador).
+            if (pathname === "/" && !isAuth && isReturningVisitor()) {
+                router.replace("/login")
+                return
+            }
             setAuthorized(true)
             return
         }
-
-        const isAuth = isAuthenticated()
 
         if (isPublic) {
             if (isAuth) {

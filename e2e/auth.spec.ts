@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { createAccount, PASSWORD, uniqueEmail } from "./support/accounts"
+import { createAccount, login, PASSWORD, uniqueEmail } from "./support/accounts"
 
 test.describe("Entrada no app", () => {
   test("cria a conta pela tela e cai em Planejar com o guiado", async ({ page }) => {
@@ -90,5 +90,17 @@ test.describe("Entrada no app", () => {
   test("sem sessão, uma tela protegida volta para o login", async ({ page }) => {
     await page.goto("/plan")
     await expect(page).toHaveURL(/\/login/)
+  })
+
+  test("quem saiu e abre a raiz vai para o login, não para a página pública", async ({ page, request }) => {
+    const account = await createAccount(request)
+    await login(page, account)
+
+    await page.goto("/settings")
+    await page.getByRole("button", { name: "Sair", exact: true }).first().click()
+    await expect(page).toHaveURL(/\/login/)
+
+    await page.goto("/")
+    await expect(page).toHaveURL(/\/login$/)
   })
 })

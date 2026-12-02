@@ -35,6 +35,7 @@ export async function registerUser(name: string, email: string, password: string
         if (response?.token) {
             localStorage.setItem('finance-token', response.token);
             localStorage.setItem(AUTH_KEYS.USER_SESSION, JSON.stringify(response.user));
+            markReturning();
             return { success: true };
         }
 
@@ -63,6 +64,7 @@ export async function loginUser(email: string, password: string): Promise<{ succ
         if (response?.token) {
             localStorage.setItem('finance-token', response.token);
             localStorage.setItem(AUTH_KEYS.USER_SESSION, JSON.stringify(response.user));
+            markReturning();
             return { success: true };
         }
         return { success: false, message: "E-mail ou senha incorretos." };
@@ -74,7 +76,28 @@ export async function loginUser(email: string, password: string): Promise<{ succ
     }
 }
 
+// Este navegador já entrou com uma conta de verdade (não o demo). Depois de
+// sair, quem abre "/" vai direto para o login em vez da página pública.
+const RETURNING_KEY = "finance-returning";
+
+function markReturning() {
+    try {
+        localStorage.setItem(RETURNING_KEY, "1");
+    } catch {
+        // Sem localStorage, "/" só mostra a página pública.
+    }
+}
+
+export function isReturningVisitor(): boolean {
+    try {
+        return localStorage.getItem(RETURNING_KEY) === "1";
+    } catch {
+        return false;
+    }
+}
+
 export function logoutUser() {
+    if (getCurrentUser() && !isDemoSession()) markReturning();
     localStorage.removeItem(AUTH_KEYS.USER_SESSION);
     localStorage.removeItem('finance-token');
     localStorage.removeItem('finance-active-account');
@@ -82,10 +105,12 @@ export function logoutUser() {
 }
 
 // Exclui a conta de quem fez login (a API ignora a conta do casal ativa) e
-// encerra a sessão. Senha errada volta como ApiError 403.
+// encerra a sessão. Senha errada volta como ApiError 403. Sem conta, "/"
+// volta a mostrar a página pública.
 export async function deleteAccount(password: string) {
     await fetchApi('/users/me', { method: 'DELETE', body: JSON.stringify({ password }) });
     logoutUser();
+    localStorage.removeItem(RETURNING_KEY);
 }
 
 // Modo demo (PRD-002, 5.9): a API cria um casal fictício só para esta visita
