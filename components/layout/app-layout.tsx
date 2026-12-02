@@ -51,7 +51,9 @@ export function AppLayout({ children, showMonthFilter = false, primaryAction, wi
   }, [isReadOnly, openSheet])
 
   return (
-    <div className={cn("min-h-screen bg-background", wide && "with-panel")}>
+    // flow-root: a margem de cima do <main> (barra do celular) fica dentro
+    // desta div em vez de vazar para fora e somar 4rem de rolagem à tela.
+    <div className={cn("flow-root min-h-screen bg-background", wide && "with-panel")}>
       <DesktopNav
         collapsed={sidebar.collapsed}
         onToggleCollapsed={sidebar.toggle}
