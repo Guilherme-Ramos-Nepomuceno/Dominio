@@ -37,9 +37,12 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         }
 
         if (!isAuth) {
-            // Preserva o convite de família para retomar após o login/cadastro
+            // Preserva o convite de família e o pedido de acesso de outra IA
+            // (MCP, com o ?pedido=) para retomar após o login/cadastro.
             if (pathname.startsWith("/join/")) {
                 sessionStorage.setItem("finance-post-login-redirect", pathname)
+            } else if (pathname === "/conectar-ia") {
+                sessionStorage.setItem("finance-post-login-redirect", pathname + window.location.search)
             }
             router.push("/login")
             setAuthorized(false)

@@ -22,6 +22,7 @@ const SCREENS: Array<[RegExp, string, string]> = [
   [/^\/transfer/, "transfer", "Transferir"],
   [/^\/all-menus/, "menu", "Todos os menus"],
   [/^\/settings/, "settings", "Configurações"],
+  [/^\/assistant/, "assistant", "Assistente"],
 ]
 
 // null = tela que não entra na conta (login, convite, admin).

@@ -26,11 +26,13 @@ export function fetchApi(endpoint: string, options: RequestInit = {}) {
     return trackRequest(request(endpoint, options))
 }
 
-async function request(endpoint: string, options: RequestInit) {
+// Token + conta ativa. Exportado para quem fala com a API sem passar por
+// fetchApi (o stream do assistente, que lê a resposta aos poucos).
+export function authHeaders(init?: HeadersInit): Headers {
     const token = typeof window !== 'undefined' ? localStorage.getItem('finance-token') : null
     const activeAccountId = getActiveAccountHeaderId()
 
-    const headers = new Headers(options.headers || {})
+    const headers = new Headers(init || {})
 
     if (token) {
         headers.set('Authorization', `Bearer ${token}`)
@@ -39,6 +41,12 @@ async function request(endpoint: string, options: RequestInit) {
     if (activeAccountId) {
         headers.set('X-Account-Id', activeAccountId)
     }
+
+    return headers
+}
+
+async function request(endpoint: string, options: RequestInit) {
+    const headers = authHeaders(options.headers)
 
     // FormData (upload de arquivo) precisa que o browser defina o Content-Type
     // sozinho (inclui o boundary do multipart) — não define aqui.

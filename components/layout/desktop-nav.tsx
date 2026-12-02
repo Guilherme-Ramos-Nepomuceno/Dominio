@@ -24,6 +24,7 @@ import {
   DotsNineIcon,
   CaretDownIcon,
   SidebarSimpleIcon,
+  ChatCircleDotsIcon,
   type IconProps,
 } from "@phosphor-icons/react"
 import { cn } from "@/lib/utils"
@@ -61,6 +62,7 @@ const moreItems: NavItem[] = [
   { href: "/pending", icon: ClockIcon, label: "Pendentes" },
   { href: "/month-closing", icon: CalendarCheckIcon, label: "Fechamento" },
   { href: "/categories", icon: FoldersIcon, label: "Categorias" },
+  { href: "/assistant", icon: ChatCircleDotsIcon, label: "Assistente" },
 ]
 
 const settingsItem: NavItem = { href: "/settings", icon: GearIcon, label: "Configurações" }

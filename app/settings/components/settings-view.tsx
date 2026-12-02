@@ -24,6 +24,7 @@ import { useSettingsViewModel } from "../hooks/use-settings-view-model"
 import { CoupleSplitSetting } from "./couple-split-setting"
 import { NotificationsSection } from "./notifications-section"
 import { GuideSection } from "./guide-section"
+import { ConnectedAisSection } from "./connected-ais-section"
 import { DeleteAccountSheet } from "./delete-account-sheet"
 import { useDeleteAccount } from "../hooks/use-delete-account"
 import { useLeaveCouple } from "../hooks/use-leave-couple"
@@ -459,6 +460,8 @@ export function SettingsView() {
                 </Section>
 
                 {!isDemo && <NotificationsSection />}
+
+                {!isDemo && <ConnectedAisSection />}
 
                 <GuideSection />
 

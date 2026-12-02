@@ -40,7 +40,7 @@ test.describe("Modo demo", () => {
     const email = uniqueEmail("veio-do-demo")
     await page.getByLabel("Nome").fill("Veio do Demo")
     await page.getByLabel("Email").fill(email)
-    await page.getByLabel("Senha").fill(PASSWORD)
+    await page.getByRole("textbox", { name: /^Senha/ }).fill(PASSWORD)
     await page.getByLabel("Li e aceito os Termos de uso e a Política de privacidade").check()
     await page.getByRole("button", { name: "Criar conta" }).click()
     await page.waitForURL(/\/plan/)

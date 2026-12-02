@@ -15,6 +15,7 @@ import {
     TargetIcon,
     CalendarDotsIcon,
     FlagBannerIcon,
+    ChatCircleDotsIcon,
 } from "@phosphor-icons/react"
 import { useInboxCount } from "@/hooks/use-inbox-count"
 
@@ -48,6 +49,7 @@ export function useAllMenusViewModel() {
                 { href: "/invoices", icon: ReceiptIcon, label: "Faturas", description: "Pagamento de faturas de crédito" },
                 { href: "/savings", icon: PiggyBankIcon, label: "Reservas", description: "Dinheiro guardado por objetivo" },
                 { href: "/stats", icon: CompassIcon, label: "Bússola", description: "Para onde foi o dinheiro, mês a mês, e o extrato" },
+                { href: "/assistant", icon: ChatCircleDotsIcon, label: "Assistente", description: "Converse sobre suas finanças com a sua IA" },
             ],
         },
         {
