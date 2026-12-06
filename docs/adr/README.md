@@ -45,3 +45,4 @@ ADRs não são editados: uma decisão nova substitui a antiga num ADR novo, com 
 | [034](034-cache-das-leituras-com-tanstack-query.md) | Cache das leituras com TanStack Query e invalidação por domínio | Dominio |
 | [035](035-checagem-de-debito-tecnico-no-ci.md) | Checagem de débito técnico em toda mudança: knip, teto do lint e sem TODO | Dominio |
 | [036](036-assistente-com-ia-e-conexao-por-mcp.md) | Assistente com IA (chave da própria pessoa) e conexão por MCP | Dominio + dominio-api |
+| [037](037-fluxo-de-commits-e-prs.md) | Fluxo de commits e PRs conferido no CI | Dominio + dominio-api |
