@@ -172,7 +172,9 @@ export function isAuthenticated(): boolean {
     return !!getCurrentUser();
 }
 
-export async function updateCurrentUser(updates: Partial<User>) {
+// Trocar o e-mail pede a senha atual (lib/profile.ts). Senha errada volta como
+// ApiError 403; e-mail em uso, 409.
+export async function updateCurrentUser(updates: Partial<User>, currentPassword?: string) {
     const current = getCurrentUser();
     if (!current) return;
 
@@ -180,7 +182,8 @@ export async function updateCurrentUser(updates: Partial<User>) {
         method: 'PUT',
         body: JSON.stringify({
             name: updates.name,
-            email: updates.email
+            email: updates.email,
+            currentPassword
         })
     });
 

@@ -21,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { AppSelect } from "@/components/ui/app-select"
 import { Switch } from "@/components/ui/switch"
 import { useSettingsViewModel } from "../hooks/use-settings-view-model"
+import { emailChangeNeedsPassword } from "@/lib/profile"
 import { CoupleSplitSetting } from "./couple-split-setting"
 import { NotificationsSection } from "./notifications-section"
 import { GuideSection } from "./guide-section"
@@ -97,6 +98,8 @@ export function SettingsView() {
         user,
         setUser,
         handleUpdateProfile,
+        profileError,
+        clearProfileError,
         handleSave,
         handleLogout,
         confirmClearData,
@@ -116,6 +119,14 @@ export function SettingsView() {
     // que estava antes de abrir.
     const [profileBackup, setProfileBackup] = useState<typeof user>(null)
     const editingProfile = profileBackup !== null
+    // Só aparece quando o e-mail mudou: trocar o e-mail pede a senha atual.
+    const [currentPassword, setCurrentPassword] = useState("")
+    const needsPassword = editingProfile && emailChangeNeedsPassword(profileBackup?.email, user?.email)
+    const closeProfileEdit = () => {
+        setProfileBackup(null)
+        setCurrentPassword("")
+        clearProfileError()
+    }
 
     if (loading) {
         return (
@@ -150,8 +161,8 @@ export function SettingsView() {
                 {user ? (
                     <form
                         onSubmit={async (e) => {
-                            await handleUpdateProfile(e)
-                            setProfileBackup(null)
+                            e.preventDefault()
+                            if (await handleUpdateProfile(needsPassword ? currentPassword : undefined)) closeProfileEdit()
                         }}
                         className="space-y-4"
                     >
@@ -197,12 +208,31 @@ export function SettingsView() {
                                         />
                                     </label>
                                 </div>
+                                {needsPassword && (
+                                    <label className="block space-y-1">
+                                        <span className="block text-xs font-medium text-muted-foreground">Senha atual, para trocar o e-mail</span>
+                                        <input
+                                            type="password"
+                                            autoComplete="current-password"
+                                            value={currentPassword}
+                                            onChange={(e) => setCurrentPassword(e.target.value)}
+                                            aria-invalid={!!profileError}
+                                            aria-describedby={profileError ? "profile-error" : undefined}
+                                            className={fieldClass}
+                                        />
+                                    </label>
+                                )}
+                                {profileError && (
+                                    <p id="profile-error" role="alert" className="text-xs text-expense">
+                                        {profileError}
+                                    </p>
+                                )}
                                 <div className="flex gap-2">
                                     <button
                                         type="button"
                                         onClick={() => {
                                             setUser(profileBackup)
-                                            setProfileBackup(null)
+                                            closeProfileEdit()
                                         }}
                                         disabled={updatingProfile}
                                         className="flex-1 rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted transition-colors disabled:opacity-50"
@@ -211,7 +241,7 @@ export function SettingsView() {
                                     </button>
                                     <button
                                         type="submit"
-                                        disabled={updatingProfile}
+                                        disabled={updatingProfile || (needsPassword && !currentPassword)}
                                         className="flex-1 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-background hover:bg-primary/90 transition-colors disabled:opacity-50"
                                     >
                                         {updatingProfile ? "Salvando..." : "Salvar"}
