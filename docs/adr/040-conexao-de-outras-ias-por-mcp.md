@@ -1,6 +1,7 @@
 # ADR-040: Conexão de outras IAs por MCP, com OAuth e token pessoal
 
 - **Data**: 2026-11-30
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: MCP, OAuth, IA, segurança
@@ -23,13 +24,14 @@ Servidor em `dominio-api/src/mcp/`, com as mesmas tools do [ADR-036](036-assiste
 
 - Servidor MCP remoto em `POST /mcp` (Streamable HTTP, sem sessão), com as mesmas tools. A escrita aplica direto, porque o cliente (Claude, ChatGPT...) já pede confirmação pela anotação `readOnlyHint: false`. Só aparece com o escopo `dominio:write`.
 - OAuth 2.1 do SDK do MCP (registro dinâmico, PKCE, rotação do refresh, revogação, metadados). O `McpAccessService` é o provider: o `/authorize` manda para a tela `/conectar-ia` do app, onde a pessoa escolhe a conta (a ativa) e se permite escrita.
+- Na `/conectar-ia`, a decisão é pelo **endereço que recebe o código** (`redirect_uri`), mostrado em destaque. O nome do cliente vem do registro dinâmico e qualquer um pode registrar um "Claude". Endereço fora da lista de clientes conhecidos e que não seja do próprio computador aparece como desconhecido, com aviso (`lib/mcp-consent.ts`). A escrita começa desligada.
 - Token pessoal (vence em 180 dias) para clientes que aceitam cabeçalho: Claude Code, Cursor, VS Code.
 - Todo acesso vale para **uma** conta e cai com "Sair de todos os aparelhos", ao sair do casal ou ao apagar a conta. No banco, só o hash SHA-256 dos tokens.
 - Ligado só com `API_PUBLIC_URL` e `APP_PUBLIC_URL`.
 
 ## Confirmação
 
-`mcp-access.int.spec.ts` (dominio-api).
+`mcp-access.int.spec.ts` (dominio-api) e `lib/__tests__/mcp-consent.test.ts`.
 
 ## Consequências
 
