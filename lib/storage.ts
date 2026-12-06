@@ -30,21 +30,6 @@ import { normalizeSavingsKind } from "./goal-allocation"
 // (lib/query-client.ts, hooks/queries.ts, lib/cached-reads.ts). As funções
 // daqui só buscam e mapeiam.
 
-// Categorias criadas automaticamente na primeira vez que uma conta (pessoal ou do casal)
-// não tem nenhuma categoria ainda — o backend não vem com nada pré-cadastrado.
-const DEFAULT_CATEGORIES: Omit<Category, "id">[] = [
-  { name: "Salário", color: "#4ade80", type: "income", icon: "Money" },
-  { name: "Freelance", color: "#34d399", type: "income", icon: "Briefcase" },
-  { name: "Transferência", color: "#3b82f6", type: "income", icon: "HandArrowDown" },
-  { name: "Transferência", color: "#3b82f6", type: "expense", icon: "HandArrowUp" },
-  { name: "Investimento", color: "#8b5cf6", type: "expense", icon: "PiggyBank" },
-  { name: "Saque", color: "#3b82f6", type: "income", icon: "HandCoins" },
-  { name: "Alimentação", color: "#f87171", type: "expense", icon: "ForkKnife" },
-  { name: "Transporte", color: "#fb923c", type: "expense", icon: "Car" },
-  { name: "Moradia", color: "#ef4444", type: "expense", icon: "House" },
-  { name: "Lazer", color: "#a78bfa", type: "expense", icon: "GameController" },
-]
-
 const DEFAULT_SETTINGS: AppSettings = {
   spendingGoal: 5000,
   currency: "BRL",
@@ -123,38 +108,12 @@ function mapCategoryToApi(c: Partial<Category>) {
   return body
 }
 
-// Evita que múltiplos componentes montando ao mesmo tempo disparem a criação
-// das categorias padrão em paralelo (o que gerava categorias duplicadas).
-let seedingPromise: Promise<Category[]> | null = null
-
+// As categorias padrão vêm da API, criadas no cadastro e na conta do casal
+// (ADR-023). Lista vazia é lista vazia: o front não cria nada.
 export async function getCategories(): Promise<Category[]> {
   const ctx = getActiveAccountSelection()
   const raw = await (ctx.type === "partner" ? familyApi.getMemberCategories(ctx.id) : fetchApi("/categories"))
-
-  const categories = (raw || []).map(mapCategoryFromApi)
-  if (categories.length === 0 && ctx.type !== "partner") {
-    if (!seedingPromise) {
-      seedingPromise = seedDefaultCategories().finally(() => {
-        seedingPromise = null
-      })
-    }
-    return seedingPromise
-  }
-  return categories
-}
-
-async function seedDefaultCategories(): Promise<Category[]> {
-  const created: Category[] = []
-  for (const category of DEFAULT_CATEGORIES) {
-    try {
-      // Sem aviso de "categorias mudaram": quem pediu as categorias recebe
-      // esta lista — avisar invalidaria a própria consulta em andamento.
-      created.push(await createCategoryApi(category))
-    } catch (error) {
-      console.error("Failed to seed default category:", category.name, error)
-    }
-  }
-  return created
+  return (raw || []).map(mapCategoryFromApi)
 }
 
 async function createCategoryApi(category: Omit<Category, "id">): Promise<Category> {
