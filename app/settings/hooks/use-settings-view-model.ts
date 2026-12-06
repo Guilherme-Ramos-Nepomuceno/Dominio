@@ -7,6 +7,7 @@ import { setSettings as saveSettings, deleteAllTransactions } from "@/lib/storag
 import type { Category, Transaction } from "@/lib/types"
 import { useCategoriesQuery, useSettingsQuery, useTransactionsQuery } from "@/hooks/queries"
 import { getCurrentUser, updateCurrentUser, logoutUser, type User } from "@/lib/auth"
+import { ApiError } from "@/lib/api"
 import { toast } from "@/hooks/use-toast"
 import { useAccount } from "@/components/account/account-context"
 import { createFamilyInvite, createCoupleAccount as createCoupleAccountApi } from "@/lib/family"
@@ -67,6 +68,7 @@ export function useSettingsViewModel() {
         }
     }, [])
     const [updatingProfile, setUpdatingProfile] = useState(false)
+    const [profileError, setProfileError] = useState<string | null>(null)
     const [savingSettings, setSavingSettings] = useState(false)
     const [clearingData, setClearingData] = useState(false)
 
@@ -74,17 +76,22 @@ export function useSettingsViewModel() {
         setUser(getCurrentUser())
     }, [])
 
-    const handleUpdateProfile = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (updatingProfile) return
-        if (user) {
-            setUpdatingProfile(true)
-            try {
-                await updateCurrentUser(user)
-                toast({ title: "Perfil atualizado!", description: "Seus dados foram atualizados com sucesso.", variant: "success" })
-            } finally {
-                setUpdatingProfile(false)
-            }
+    // Devolve se salvou. O erro fica em profileError, abaixo dos campos: senha
+    // errada (403), e-mail em uso (409) ou tentativas demais (429). A API diz o
+    // que fazer em cada caso.
+    const handleUpdateProfile = async (currentPassword?: string): Promise<boolean> => {
+        if (updatingProfile || !user) return false
+        setUpdatingProfile(true)
+        setProfileError(null)
+        try {
+            await updateCurrentUser(user, currentPassword)
+            toast({ title: "Perfil atualizado!", description: "Seus dados foram atualizados com sucesso.", variant: "success" })
+            return true
+        } catch (error) {
+            setProfileError(error instanceof ApiError ? error.message : "Não foi possível salvar o perfil. Tente de novo.")
+            return false
+        } finally {
+            setUpdatingProfile(false)
         }
     }
 
@@ -283,6 +290,8 @@ export function useSettingsViewModel() {
         user,
         setUser,
         handleUpdateProfile,
+        profileError,
+        clearProfileError: () => setProfileError(null),
         handleSave,
         handleLogout,
         confirmClearData,
