@@ -1,6 +1,7 @@
 # ADR-022: Lógica pura em `lib/` testada com `node --test`, telas em view-model + view
 
 - **Data**: 2026-11-05
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: arquitetura, testes
@@ -18,9 +19,9 @@ As regras de dinheiro (limite do dia, divisão do casal, bússola, contas a paga
 ## Decisão
 
 - Cálculo e regra de negócio ficam em `lib/*.ts` como funções puras: sem React, sem `fetch` e sem alias `@/`, para o Node importar direto. Exemplos: `home.ts`, `recurring.ts`, `couple-split.ts`, `compass.ts`, `pending.ts`, `week.ts`, `wins.ts`.
-- Os testes ficam em `lib/__tests__/*.test.ts` e rodam com `npm test` (`node --no-warnings --test`). Hoje são 129.
+- Os testes ficam em `lib/__tests__/*.test.ts` e rodam com `npm test` (`node --no-warnings --test`).
 - Cada tela segue o padrão MVVM: `use-*-view-model.ts` busca os dados e guarda o estado, e `*-view.tsx` só desenha.
-- Antes de cada commit: `npx tsc --noEmit -p .` e `npm test`.
+- O CI roda tipos, testes, débito técnico ([ADR-035](035-checagem-de-debito-tecnico-no-ci.md)), build e E2E em todo PR. Os commits seguem o [ADR-037](037-fluxo-de-commits-e-prs.md).
 
 ### Consequências positivas
 
@@ -29,7 +30,7 @@ As regras de dinheiro (limite do dia, divisão do casal, bússola, contas a paga
 
 ### Consequências negativas
 
-- Não há teste de componente nem de ponta a ponta. A interface é conferida só no navegador, à mão.
+- Não há teste de componente. A interface é coberta pelo E2E com Playwright (`e2e/`, contra a pilha local com API e banco) e pelo quadro das telas (`npm run telas`), que compara prints.
 - A regra "sem alias" é fácil de esquecer, e o erro só aparece ao rodar os testes.
 
 ## Links

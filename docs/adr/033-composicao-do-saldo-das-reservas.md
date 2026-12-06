@@ -1,15 +1,23 @@
 # ADR-033: Composição do saldo das reservas, reserva Guardado e ajuste automático
 
 - **Data**: 2026-11-19
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: reservas, investimentos, pluggy, modelo
 - **Repositórios**: Dominio (telas e lib) e dominio-api (modelo, regra e migração)
-- **Origem**: [PRD-001](../prd/001-reservas-e-objetivos-simplificados.md), fatias 2 e 3. Substitui, na parte do saldo e do vínculo bancário, a [ADR-031](031-reservas-alocadas-em-objetivos.md) e a [ADR-028](../../../dominio-api/docs/adr/028-saude-da-conexao-e-investimentos-da-pluggy.md).
+- **Origem**: [PRD-001](../prd/001-reservas-e-objetivos-simplificados.md), fatias 2 e 3
 
 ## Contexto e problema
 
 O saldo de uma reserva era um número: digitado à mão ou, com um investimento do banco ligado, a soma do saldo dele. A reserva não dizia em que o dinheiro está, o investimento só podia ir inteiro para uma reserva, quem não usa o Pluggy só tinha um campo de texto, e um resgate no banco deixava o app errado até alguém corrigir.
+
+## Opções consideradas
+
+- **Saldo só como número** (como era): não diz onde o dinheiro está e fica errado depois de um resgate.
+- **Saldo calculado como a soma das partes**, sem total gravado: fica com uma fonte de verdade só, mas obriga a mudar todos os caminhos que escrevem o saldo (sync, sobra do mês, desejos, "Guardar ou retirar"). Esse era o maior custo do PRD.
+- **Total gravado, com a composição por cima** (escolhida): nenhum caminho antigo muda, e o "sem detalhar" absorve a diferença.
+- No resgate, **pedir confirmação antes de ajustar** foi descartado, porque quebraria o automático. O app ajusta e avisa, com a opção de corrigir.
 
 ## Decisão
 
@@ -36,7 +44,7 @@ Roda depois de cada sync de investimentos e ao listar investimentos. É idempote
 - **Rendimento**: a alta é distribuída na proporção das partes (centavo a centavo, sem perder nem criar).
 - **Resgate** (saldo zerou, ou caiu pelo menos 2% e R$ 50): sai primeiro de Guardado; se não bastar, das outras na proporção. Gera um **aviso** com a opção de corrigir.
 - **Queda pequena** (mercado oscilando): divide entre todas as partes, sem esvaziar Guardado e sem aviso.
-- **Separado para objetivos**: se o saldo de uma reserva fica abaixo do separado, o livre já é zero e a separação dos objetivos é reduzida na proporção. Esta é uma exceção deliberada à regra da ADR-031 de nunca reduzir abaixo do separado, e vale só para mudanças automáticas e para retirada registrada pela pessoa. Mudança pedida de forma explícita (dividir um investimento, editar o saldo) continua recusada com 400 e a mensagem do livre.
+- **Separado para objetivos**: se o saldo de uma reserva fica abaixo do separado, o livre já é zero e a separação dos objetivos é reduzida na proporção. Esta é a exceção ao teto da [ADR-031](031-reservas-alocadas-em-objetivos.md), e vale só para mudanças automáticas e para retirada registrada pela pessoa. Mudança pedida de forma explícita (dividir um investimento, editar o saldo) continua recusada com 400 e a mensagem do livre.
 - **Avisos** (`SavingsAdjustment`): só para resgate e para corte de objetivo, guardando o texto pronto e o investimento para o "Corrigir". Ficam até a pessoa dispensar. Rendimento não gera aviso.
 
 ### Fontes manuais
@@ -47,9 +55,9 @@ Roda depois de cada sync de investimentos e ao listar investimentos. É idempote
 
 ### Telas
 
-- `/savings` ganha as visões **Reservas** e **Tudo investido** (`?view=invested`). A primeira agrupa por grupo (ADR-032). A segunda mostra os investimentos do banco como o Pluggy retorna (só saldo positivo, por tipo), o grupo "Registrados por você" e o "Sem detalhar", cada um com a reserva de destino. A soma das duas visões é o total guardado.
-- O seletor "Reserva" por investimento sai da tela de sincronização do banco, que passa a ter só um resumo com link para Tudo investido. "Ver resgatados" saiu.
-- Quem não usa o Pluggy vê o mesmo, sem convite para conectar, só uma linha discreta quando não há investimento do banco.
+- `/savings` tem duas visões do mesmo dinheiro: **Reservas**, agrupadas por grupo (ADR-032), e **Tudo investido** (`?view=invested`), com os investimentos do banco por tipo (só saldo positivo), "Registrados por você" e "Sem detalhar", cada um com a reserva de destino.
+- A divisão de um investimento entre reservas é feita em Tudo investido. A tela do banco só resume e aponta para lá.
+- Quem não usa o Pluggy vê as mesmas telas, sem convite para conectar.
 
 ## Consequências
 
@@ -64,7 +72,6 @@ Roda depois de cada sync de investimentos e ao listar investimentos. É idempote
 - Duas verdades por reserva: o total gravado e a composição calculada. A leitura nunca grava, e a lógica é espelhada em `utils/savings-composition.ts` (API) e `lib/savings-composition.ts` (front), com teste nos dois.
 - A conversão da ligação antiga acontece na primeira leitura e não em migration (para não reescrever dados, ADR-024).
 - O limiar de resgate (2% e R$ 50) é uma heurística: um resgate pequeno de uma carteira grande é tratado como oscilação e sai na proporção, sem aviso.
-- Se a API reconciliar enquanto outra reconciliação está em andamento, vale a unicidade (investimento, reserva); o pior caso é uma rodada refazer o trabalho da outra.
 
 ## Links
 

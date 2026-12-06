@@ -1,6 +1,7 @@
 # ADR-034: Cache das leituras com TanStack Query e invalidação por domínio
 
 - **Data**: 2026-11-24
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: front, desempenho, dados, cache
@@ -8,11 +9,9 @@
 
 ## Contexto e problema
 
-Toda tela buscava os próprios dados ao montar (`useState` + `useEffect` chamando `lib/storage.ts`) e mostrava o skeleton até a resposta chegar. Trocar de tela era carregar de novo, mesmo sem nada ter mudado. O pior caso era o histórico de transações: `/transactions` devolve o histórico inteiro (o mês é filtrado no cliente) e era baixado de novo em cada tela e a cada volta para a Home.
+Toda tela buscava os próprios dados ao montar e mostrava o skeleton até a resposta chegar, mesmo sem nada ter mudado. O pior caso era o histórico de transações (`/transactions` devolve tudo; o mês é filtrado no cliente), baixado de novo em cada tela.
 
-Os dados quase não mudam sozinhos: mudam quando a própria pessoa grava algo (lançamento, categorização, plano) ou quando chega coisa do banco (sync da Pluggy). Os dois casos já disparavam o evento `storage-update`, mas a reação era recarregar tudo: cerca de 40 ouvintes buscando de novo todas as suas leituras a cada gravação, com o skeleton voltando.
-
-O que existia de "cache" era o `readsInFlight` (`lib/in-flight.ts`): juntava chamadas iguais feitas **ao mesmo tempo**, mas não guardava nada depois da resposta.
+Os dados mudam quando a pessoa grava algo ou quando chega coisa do banco. Os dois casos disparavam `storage-update`, e a reação era recarregar tudo: cerca de 40 ouvintes buscando de novo, com o skeleton voltando. Não havia cache, só a junção de chamadas iguais feitas ao mesmo tempo.
 
 ## Opções consideradas
 
@@ -56,11 +55,11 @@ Telas com edição local (plano, revisão do banco, configurações e formulári
 - **Plano**: a versão otimista fica por cima do cache durante a gravação, e a resposta do servidor é escrita no cache com `setQueryData`.
 - **Revisão do banco**: a fila segue o cache até a primeira edição. Dali em diante é uma cópia local, que só volta ao cache numa recarga explícita (sincronizar, confirmar).
 
-### O que saiu
+### O que não se faz
 
-- `readsInFlight` e `lib/in-flight.ts`: o cache já junta chamadas iguais pela chave.
-- `getPendingTransactions`: as pendências são derivadas da lista de transações do cache.
-- As recargas manuais depois de gravar e os ouvintes de `storage-update`, `plan-update` e `settings-update` das telas migradas.
+- Deduplicar chamada à mão: o cache já junta chamadas iguais pela chave.
+- Buscar de novo à mão depois de gravar: a gravação avisa o domínio, e o cache faz o resto.
+- Buscar as pendências na API: elas são derivadas da lista de transações do cache.
 
 ## Consequências
 

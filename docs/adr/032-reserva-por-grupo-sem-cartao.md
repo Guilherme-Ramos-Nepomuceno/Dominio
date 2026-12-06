@@ -1,6 +1,7 @@
 # ADR-032: Reserva por grupo (Segurança, Planejado, Futuro), sem cartão obrigatório
 
 - **Data**: 2026-11-19
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: reservas, objetivos, ui, modelo
@@ -9,7 +10,14 @@
 
 ## Contexto e problema
 
-Criar uma reserva pedia 6 campos, incluindo um cartão com débito que o backend exigia mas que não diz onde o dinheiro está. Os 5 tipos (Emergência, Viagem, Curto prazo, Longo prazo, Outra) misturavam propósito com prazo, e "Viagem" repete o que já é objetivo. Os diálogos de criar e editar estavam no desenho antigo (ADR-031 deixou como próximo passo).
+Criar uma reserva pedia 6 campos, incluindo um cartão com débito que o backend exigia mas que não diz onde o dinheiro está. Os 5 tipos (Emergência, Viagem, Curto prazo, Longo prazo, Outra) misturavam propósito com prazo, e "Viagem" repete o que já é objetivo. Os diálogos de criar e editar estavam no desenho antigo.
+
+## Opções consideradas
+
+- **Manter os 5 tipos**: misturam propósito com prazo, e "Viagem" repete o objetivo.
+- **Grupos por prazo em anos** (até 1, de 3 a 5, mais de 10): as fontes não concordam nos cortes, e a pessoa teria de informar um número que ela não sabe.
+- **Só o nome livre, sem grupo**, como nas Caixinhas do Nubank: é simples, mas a lista não se organiza nem separa a emergência do resto.
+- **Três grupos pelo propósito, com o nome livre para o detalhe** (escolhida). A pesquisa está no [PRD-001](../prd/001-reservas-e-objetivos-simplificados.md), seção 5.5.
 
 ## Decisão
 
@@ -32,10 +40,10 @@ Criar uma reserva pedia 6 campos, incluindo um cartão com débito que o backend
 ### Negativas
 
 - Valores antigos ficam no banco até uma decisão à parte; leitores novos precisam passar por `normalizeSavingsKind`.
-- A reserva padrão **Guardado** como entidade, as fontes de cada reserva, a visão "Tudo investido" e o ajuste automático de resgate (PRD-001, fatias 2 e 3) ainda não existem. Por isso o saldo continua sendo um número da reserva.
+- Os três grupos não foram validados com pessoas: é uma decisão de produto apoiada em padrões de bancos e apps (PRD-001).
 - Se a separação de algum valor falhar ao criar o objetivo, ele já existe; o app abre a tela de separar para tentar de novo.
 
 ## Links
 
-- [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-016](016-componentes-de-formulario-unicos.md), [ADR-031](031-reservas-alocadas-em-objetivos.md)
+- [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-016](016-componentes-de-formulario-unicos.md), [ADR-031](031-reservas-alocadas-em-objetivos.md), [ADR-033](033-composicao-do-saldo-das-reservas.md)
 - [ADR-024](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md)

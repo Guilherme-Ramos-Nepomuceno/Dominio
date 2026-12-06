@@ -1,6 +1,7 @@
 # ADR-035: Checagem de débito técnico em toda mudança
 
 - **Data**: 2026-11-26
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: front, qualidade, CI, manutenção
@@ -54,12 +55,14 @@ Uma regra que só os testes usam sai junto com o teste. Se a tela vier depois, a
 
 Cada regra tem um teto em `scripts/debt-baseline.json`. Passar do teto falha. Ficar abaixo também falha, com o pedido de baixar o teto no mesmo commit. Assim o número só desce. Regra fora da lista tem teto zero.
 
-| Regra | Teto inicial | Por quê |
-| --- | --- | --- |
-| `react-hooks/set-state-in-effect` | 38 | Hooks MVVM que carregam em efeito, já marcados como dívida no `eslint.config.mjs`. Descem conforme as telas passam para o cache (ADR-034) |
-| `react-hooks/exhaustive-deps` | 3 | Corrigir muda quando o efeito roda; cada caso precisa de teste próprio |
-| `@next/next/no-img-element` | 1 | Foto do perfil vinda de URL externa |
-| `@next/next/no-location-assign-relative-destination` | 1 | `lib/api.ts` manda para `/login` quando a sessão expira. O recarregamento completo é de propósito: limpa da memória o cache com os dados da sessão que acabou, e ali, fora de componente, não há `useRouter` |
+O teto atual de cada regra está em `scripts/debt-baseline.json`. As regras com teto, e o motivo:
+
+| Regra | Por que tem teto |
+| --- | --- |
+| `react-hooks/set-state-in-effect` | Hooks MVVM que carregam em efeito, já marcados como dívida no `eslint.config.mjs`. Descem conforme as telas passam para o cache (ADR-034) |
+| `react-hooks/exhaustive-deps` | Corrigir muda quando o efeito roda; cada caso precisa de teste próprio |
+| `@next/next/no-img-element` | Foto do perfil vinda de URL externa |
+| `@next/next/no-location-assign-relative-destination` | `lib/api.ts` manda para `/login` quando a sessão expira. O recarregamento completo é de propósito: limpa da memória o cache com os dados da sessão que acabou, e ali, fora de componente, não há `useRouter` |
 
 ### Exceções
 
@@ -89,3 +92,8 @@ Nem o knip nem o script leem documentação. Quem muda uma tela também atualiza
 - **Import dinâmico por string montada** não é visto. O projeto não usa esse padrão hoje.
 - **Mudança pequena pode exigir limpeza alheia**: se o lint melhorar sem querer, o PR precisa baixar o teto.
 - **Funcionalidade adiada some do código.** Exemplo: `deleteTransaction` saiu porque nenhuma tela usa a exclusão definitiva. A Bússola desfaz uma transação com `cancelTransaction`. Se a exclusão definitiva for necessária, a função volta com a tela que a usa.
+
+## Links
+
+- [ADR-022](022-logica-pura-testavel-e-mvvm.md), [ADR-034](034-cache-das-leituras-com-tanstack-query.md), [ADR-037](037-fluxo-de-commits-e-prs.md)
+- `knip.jsonc`, `scripts/check-debt.mjs`, `scripts/debt-baseline.json`

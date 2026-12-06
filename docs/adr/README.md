@@ -2,7 +2,23 @@
 
 A numeração é única entre o front (Dominio) e a API (dominio-api), em ordem cronológica. Cada ADR fica no repositório em que a decisão tem mais impacto.
 
-ADRs não são editados: uma decisão nova substitui a antiga num ADR novo, com o status "Substituído por ADR-NNN".
+Os ADRs dizem **como o projeto é hoje**: as decisões e as regras de negócio que quem for mexer no código deve seguir. Não são um histórico; o histórico fica no git.
+
+## Regras
+
+- **Vale o que está escrito.** Se o código e o ADR discordam, um dos dois está errado: corrija o código ou corrija o ADR, no mesmo PR.
+- **Decisão nova que muda uma regra antiga corrige o ADR antigo no mesmo PR.** O ADR antigo passa a dizer a regra nova, ou aponta para o ADR que agora a define. Nada de "Resolvido em", "antes era" ou "complementado depois" no texto.
+- **Cada regra mora num ADR só.** Os outros apontam para ele em vez de repetir. Exemplo: a ordem de publicação está no ADR-012, e o ADR-024 só aponta.
+- **Revisado** no cabeçalho traz a data da última correção de conteúdo.
+- **Status**: `Proposto` (ainda não vale), `Aceito` (vale) ou `Substituído por ADR-NNN`, quando a decisão inteira foi trocada. Nesse caso o texto fica curto: o que era, e por que saiu.
+
+## Como escrever
+
+- Comece pelo [MODELO.md](MODELO.md), baseado no MADR 4.
+- **De 300 a 800 palavras. Passou de 1.000? Veja se não são duas decisões e divida.** Passo a passo e detalhe de implementação (medidas, listas de arquivos) ficam no código, no README do módulo ou no CONTRIBUTING, e o ADR aponta para eles.
+- **Opções consideradas**: no mínimo duas, com o motivo de cada uma ficar ou sair.
+- **Confirmação**: diz como se sabe que a decisão está sendo seguida (teste, CI, revisão).
+- Número que muda com o tempo (quantidade de testes, teto do lint, versão de dependência) não vai no texto: aponte para o arquivo que o guarda.
 
 **001–012**: mudança de conceito para planejamento, segurança e deploy (30/10 a 02/11/2026).  
 **013–024**: redesenho das telas, casal e regras sugeridas (05/11/2026).
@@ -39,9 +55,13 @@ ADRs não são editados: uma decisão nova substitui a antiga num ADR novo, com 
 | [028](../../../dominio-api/docs/adr/028-saude-da-conexao-e-investimentos-da-pluggy.md) | Saúde da conexão, investimentos e webhook completo da Pluggy | dominio-api |
 | [029](../../../dominio-api/docs/adr/029-parcelas-previstas-e-mesma-compra-a-mao.md) | Parcelas previstas na fatura aberta e "é a mesma compra?" no cartão ligado ao banco | dominio-api |
 | [030](030-identidade-da-marca.md) | Identidade da marca: "Seu mês no azul.", Torre em D e azul ultramar | Dominio |
-| [031](031-reservas-alocadas-em-objetivos.md) | Reservas separadas para objetivos, tipo da reserva e investimentos por tipo | Dominio + dominio-api |
+| [031](031-reservas-alocadas-em-objetivos.md) | Reservas separadas para objetivos | Dominio + dominio-api |
 | [032](032-reserva-por-grupo-sem-cartao.md) | Reserva por grupo (Segurança, Planejado, Futuro), sem cartão obrigatório | Dominio + dominio-api |
 | [033](033-composicao-do-saldo-das-reservas.md) | Composição do saldo das reservas, reserva Guardado e ajuste automático | Dominio + dominio-api |
 | [034](034-cache-das-leituras-com-tanstack-query.md) | Cache das leituras com TanStack Query e invalidação por domínio | Dominio |
 | [035](035-checagem-de-debito-tecnico-no-ci.md) | Checagem de débito técnico em toda mudança: knip, teto do lint e sem TODO | Dominio |
-| [036](036-assistente-com-ia-e-conexao-por-mcp.md) | Assistente com IA (chave da própria pessoa) e conexão por MCP | Dominio + dominio-api |
+| [036](036-assistente-com-ia-e-conexao-por-mcp.md) | Assistente com IA (chave da própria pessoa) e tools compartilhadas com o MCP | Dominio + dominio-api |
+| [037](037-fluxo-de-commits-e-prs.md) | Fluxo de commits e PRs conferido no CI | Dominio + dominio-api |
+| [038](038-entrada-demo-e-primeiro-uso.md) | Entrada: página pública, demo, aceite e primeiro uso guiado | Dominio + dominio-api |
+| [039](../../../dominio-api/docs/adr/039-dados-de-quem-usa.md) | Dados de quem usa: exportar, sair do casal, excluir, sessões e retenção | dominio-api + Dominio |
+| [040](040-conexao-de-outras-ias-por-mcp.md) | Conexão de outras IAs por MCP, com OAuth e token pessoal | Dominio + dominio-api |

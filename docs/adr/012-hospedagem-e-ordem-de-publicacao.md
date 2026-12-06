@@ -1,6 +1,7 @@
 # ADR-012: Front na Vercel, API no Render e ordem fixa de publicação
 
 - **Data**: 2026-10-30
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: infraestrutura, deploy
@@ -18,7 +19,7 @@ O front e a API são repositórios separados, publicados separadamente. As mudan
 ## Decisão
 
 - **Front** na Vercel (`dominio-fawn.vercel.app`), e **API** no Render, atrás de proxy, por isso `TRUST_PROXY=1`.
-- **npm** é o gerenciador de pacotes dos dois repositórios.
+- **npm** é o gerenciador de pacotes dos dois repositórios. Só o `package-lock.json` vale.
 - **Ordem de publicação:**
   1. variáveis de ambiente no Render (`JWT_SECRET`, `TRUST_PROXY`, `CORS_ORIGINS` quando necessário);
   2. migrations da API;
@@ -27,7 +28,6 @@ O front e a API são repositórios separados, publicados separadamente. As mudan
   5. front;
   6. teste de login no domínio de produção.
 - Funcionalidade nova só vai para produção depois de compilar e testar localmente por completo. Scripts de correção de dados podem rodar quando necessário.
-- O README informa que só o front está publicado, para testes.
 
 ### Consequências positivas
 
@@ -38,7 +38,6 @@ O front e a API são repositórios separados, publicados separadamente. As mudan
 
 - Coordenar dois deploys é manual, e não há pipeline que garanta a ordem.
 - O plano gratuito do Render pode "dormir" e deixar a primeira requisição lenta.
-- **Resolvido (2026-11-24):** o `pnpm-lock.yaml` do front foi removido; só o `package-lock.json` vale.
 
 ## Links
 
