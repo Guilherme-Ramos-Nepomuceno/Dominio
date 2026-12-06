@@ -1,6 +1,7 @@
 # ADR-013: Página corrida sem cartões, com cor só onde há significado
 
 - **Data**: 2026-11-05
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: ui, design-system
@@ -26,7 +27,7 @@ As telas foram construídas em épocas diferentes: cada bloco de informação vi
 Escolhida: **página corrida**. Cada tela tem um herói (um número grande e neutro com uma frase), seções com título discreto em caixa alta (`SectionTitle`), listas com divisória (`divide-y`) em vez de cartões e uma ação principal em pílula (`rounded-full`).
 
 Regras de cor:
-- Vermelho (`text-expense`) só para excesso: limite passado, grupo estourado.
+- Vermelho (`text-expense`) só para excesso: limite passado, grupo estourado. Erro e exclusão usam `--destructive` ([ADR-030](030-identidade-da-marca.md)).
 - Verde (`text-positive-ink`) só para conquista: meta alcançada, vitória ([ADR-010](010-vitorias-e-sequencia-no-azul.md)).
 - As barras de progresso são neutras (`bg-foreground/45`, `--plan-track`) e só ganham cor quando há excesso ou conquista.
 - Os ícones seguem a cor do grupo do plano, não uma cor própria.
@@ -38,7 +39,6 @@ Regras de cor:
 
 ### Consequências negativas
 
-- Foi preciso refazer quase todas as telas: Home, Semana, Fechamento, Bússola, Categorias, Regras, Pendentes, Cartões, Reservas, A classificar, Recorrentes, Faturas, Configurações, Sincronização, Transferir, Login, Onboarding e Convite.
 - Menos cor deixa a tela menos chamativa em capturas de tela de divulgação.
 - Nenhuma tela foi validada com usuários. A decisão vem da avaliação do dono do produto.
 

@@ -1,71 +1,66 @@
-# ADR-031: Reservas separadas para objetivos, tipo da reserva e investimentos por tipo
+# ADR-031: Reservas separadas para objetivos
 
 - **Data**: 2026-11-18
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
-- **Tags**: reservas, objetivos, investimentos, ui
+- **Tags**: reservas, objetivos, ui
 - **Repositórios**: Dominio (tela e lib) e dominio-api (modelo, regra e migração)
 
 ## Contexto e problema
 
-Reservas (`SavingsGoal`) e objetivos (`Goal`) eram duas entidades sem relação. O progresso de um objetivo era um número digitado à mão (`currentAmount`), então a pessoa não via, nos objetivos, de onde vinha o dinheiro nem se ele já existia numa reserva. Além disso:
-
-- Reserva não tinha tipo (emergência, viagem...), e os investimentos do banco (ADR-028) só apareciam como lista plana.
-- A tela de objetivos ainda usava o desenho antigo (gradiente, cartões com sombra e diálogos próprios), fora da página corrida da ADR-013 e dos componentes da ADR-016.
-
-## Decisão
-
-### Reserva como ponte entre o dinheiro e o objetivo
-
-- Uma reserva pode ser separada para **vários** objetivos. A separação é uma tabela nova, `GoalAllocation` (objetivo, reserva, valor), com unicidade por par.
-- A soma do que uma reserva dá a todos os objetivos não passa do saldo dela. A API recusa (400) com o livre disponível na mensagem.
-- O que sobra da reserva é **livre**, e não aparece em nenhum objetivo.
-- O progresso de um objetivo (`currentAmount` na resposta) é a soma das alocações. O campo `Goal.currentAmount` do banco fica legado, sem leitura nem escrita. O front não envia mais progresso.
-- Valor é absoluto: "quanto desta reserva vai para este objetivo". Zero tira a separação. Isso evita o erro de somar duas vezes ao editar.
-- Apagar um objetivo só desfaz a separação; o dinheiro continua na reserva. Apagar uma reserva com separação remove a linha dela (cascata), e o objetivo perde esse valor.
-- Reserva com separação não pode ter o saldo digitado abaixo do separado (400). Quando o saldo vem do banco (ADR-028), o sync não é bloqueado: se o saldo cair, o livre fica em zero e nunca negativo.
-
-### Tipo da reserva
-
-- Lista fixa, validada na API e no front: `EMERGENCIA`, `VIAGEM`, `CURTO_PRAZO`, `LONGO_PRAZO`, `OUTRO` (rótulo "Outra"). Padrão `OUTRO`, para reservas antigas.
-- Aparece na reserva (texto ao lado do nome) e nos diálogos de criar e editar (seletor).
-
-### Investimentos agrupados por tipo
-
-- O banco manda `type` (FIXED_INCOME, SECURITY, MUTUAL_FUND, ETF, COE...). O front agrupa em Renda fixa, Ações, Fundos, ETFs, COE e Outros, nessa ordem, com o total de cada grupo. CDB, LCI e Tesouro caem em Renda fixa.
-- O agrupamento é só de apresentação. Não muda o vínculo com reserva (ADR-028).
-
-### Tela de objetivos no padrão novo
-
-- Página corrida (ADR-013): total separado para objetivos em destaque, com "R$ X ainda livres nas suas reservas" logo abaixo.
-- Cada objetivo mostra o progresso (barra neutra, verde só com a meta alcançada) e, abaixo, de quais reservas vem o dinheiro.
-- Formulário e alocação em `FormSheet` (ADR-016), com seletor de reserva mostrando o livre de cada uma. Sem o campo "valor atual" no formulário de objetivo.
-- Lógica pura em `lib/goal-allocation.ts`, com teste (ADR-022).
+Reservas (`SavingsGoal`) e objetivos (`Goal`) eram duas entidades sem relação. O progresso de um objetivo era um número digitado à mão (`currentAmount`). Assim, a pessoa não via nos objetivos de onde vinha o dinheiro, nem se ele já existia numa reserva. A tela de objetivos usava o desenho antigo, fora da página corrida (ADR-013) e dos componentes únicos de formulário (ADR-016).
 
 ## Opções consideradas
 
-- **Reserva → um objetivo só** (campo `goalId` na reserva). Mais simples, mas não cobre a reserva de emergência que também ajuda outro objetivo.
-- **Objetivo guarda o próprio valor e a reserva só alimenta.** Duplica a fonte de verdade e deixa o número de um objetivo descolado do saldo real.
-- **Mandar o progresso pelo front.** Descartado: o valor precisa bater com o saldo da reserva, que a API já confere.
+- **Reserva ligada a um objetivo só** (campo `goalId` na reserva). É mais simples, mas não cobre a reserva de emergência que também ajuda outro objetivo.
+- **O objetivo guarda o próprio valor, e a reserva só alimenta.** Duplica a fonte de verdade e deixa o número do objetivo descolado do saldo real.
+- **O front manda o progresso.** Descartada: o valor precisa bater com o saldo da reserva, e quem confere isso é a API.
+- **Uma reserva separada para vários objetivos** (escolhida).
+
+## Decisão
+
+### A reserva é a ponte entre o dinheiro e o objetivo
+
+- **Uma reserva pode ser separada para vários objetivos.** A separação fica numa tabela própria, `GoalAllocation` (objetivo, reserva, valor), com unicidade por par.
+- **O que a reserva não separou é livre** e não aparece em nenhum objetivo.
+- **O progresso do objetivo é a soma das separações.** O campo `Goal.currentAmount` do banco não é lido nem escrito, e o front não envia progresso.
+- **O valor da separação é absoluto**: "quanto desta reserva vai para este objetivo". Zero desfaz a separação. Assim, editar não soma duas vezes.
+- **Apagar um objetivo** desfaz a separação, e o dinheiro continua na reserva.
+- **Apagar uma reserva** remove as separações dela (cascata), e o objetivo perde esse valor.
+
+### Teto da separação
+
+- **A soma das separações de uma reserva não passa do saldo dela.** Um pedido explícito que passe disso recebe 400, com o livre na mensagem. Isso vale para separar mais e também para editar o saldo abaixo do separado.
+- **Quando o saldo cai sem a pessoa pedir**, por resgate ou queda no banco, ou com uma retirada registrada, as separações são reduzidas na proporção, com aviso. Essa regra está no [ADR-033](033-composicao-do-saldo-das-reservas.md).
+
+### Tela de objetivos
+
+- **Página corrida (ADR-013).** No destaque, o total separado para objetivos, com "R$ X ainda livres nas suas reservas" logo abaixo.
+- **Cada objetivo** mostra o progresso, numa barra neutra que só fica verde com a meta alcançada. Abaixo, aparecem as reservas de onde vem o dinheiro.
+- **Formulário e separação em `FormSheet` (ADR-016).** O seletor de reserva mostra o livre de cada uma. Ao criar um objetivo, o formulário já pergunta de onde vem o dinheiro ([ADR-032](032-reserva-por-grupo-sem-cartao.md)).
+- **Lógica pura em `lib/goal-allocation.ts`** (ADR-022).
+
+O grupo da reserva está no [ADR-032](032-reserva-por-grupo-sem-cartao.md). O saldo e a composição dele estão no [ADR-033](033-composicao-do-saldo-das-reservas.md).
+
+## Confirmação
+
+- O teto é validado na API.
+- O cálculo do front tem teste em `lib/__tests__/goal-allocation.test.ts`.
 
 ## Consequências
 
 ### Positivas
 
-- O número do objetivo sempre é a soma do dinheiro real separado para ele, sem digitação.
-- A mesma reserva pode atender vários objetivos, sem contar dinheiro duas vezes.
-- O tipo deixa a lista de reservas legível.
+- O número do objetivo é sempre a soma do dinheiro real separado para ele, sem digitar nada.
+- A mesma reserva atende vários objetivos sem contar o dinheiro duas vezes.
 
 ### Negativas
 
-- **Progresso manual antigo não migra.** O `currentAmount` digitado nos objetivos existentes deixa de aparecer. Quem tinha valor manual precisa separá-lo de uma reserva. Não há migração automática, porque não há como saber de qual reserva veio o dinheiro.
-- Mais uma tabela e mais uma regra a manter (o teto da reserva).
-- Diálogos de reserva (criar/editar) continuam no desenho antigo. Fica como próximo passo para deixar tudo no padrão novo.
+- **O progresso manual antigo não migrou.** O valor digitado nos objetivos que já existiam deixou de aparecer. Quem tinha valor manual precisa separá-lo de uma reserva: não há como saber de qual reserva o dinheiro veio.
+- Há uma tabela e uma regra a mais para manter: o teto da reserva.
 
 ## Links
 
-- [ADR-013](013-pagina-corrida-sem-cartoes.md)
-- [ADR-016](016-componentes-de-formulario-unicos.md)
-- [ADR-022](022-logica-pura-testavel-e-mvvm.md)
+- [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-016](016-componentes-de-formulario-unicos.md), [ADR-022](022-logica-pura-testavel-e-mvvm.md), [ADR-032](032-reserva-por-grupo-sem-cartao.md), [ADR-033](033-composicao-do-saldo-das-reservas.md)
 - [ADR-024](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md)
-- [ADR-028](../../../dominio-api/docs/adr/028-saude-da-conexao-e-investimentos-da-pluggy.md)

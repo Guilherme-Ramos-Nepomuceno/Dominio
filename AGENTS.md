@@ -29,3 +29,7 @@ Siga o `CONTRIBUTING.md`. Em resumo:
 - Um assunto por commit e por branch. Um assunto novo que aparece no meio vai para outra branch, a partir da `main`: avise em vez de commitar na branch atual.
 - Ajuste em commit ainda não revisado: `git commit --fixup=<sha>`, não um commit novo.
 - Antes de dizer que terminou, rode `node scripts/check-commits.mjs` e corrija o que ele acusar.
+
+## ADRs (`docs/adr/`)
+
+Os ADRs dizem como o projeto é hoje, nos dois repositórios: leia os da área antes de mexer. Se a mudança altera uma regra escrita num ADR, corrija o ADR no mesmo PR, conforme as regras de `docs/adr/README.md`. Código e ADR em desacordo é defeito: avise.
