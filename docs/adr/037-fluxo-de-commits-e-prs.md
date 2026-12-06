@@ -38,6 +38,7 @@ O CI confere o código, não o histórico, e regra que depende de memória não 
 **Opção 4.** As regras completas ficam no [CONTRIBUTING.md](../../CONTRIBUTING.md). O essencial:
 
 - **Uma branch, um assunto**, com o nome `tipo/assunto`. Quando a mudança mexe na API, a branch tem o mesmo nome nos dois repositórios.
+- **Branch que só fica verde com outra:** a branch de suporte é mesclada na principal, e as duas entram num PR só para a `main`. Não há PR empilhado sobre outra branch.
 - **Tudo entra por PR com o CI verde**, numa `main` protegida, por **merge commit**.
 - **O assunto segue `tipo(escopo): efeito`**, com escopo obrigatório e no máximo 72 caracteres.
 - **O corpo é obrigatório** em `fix` e `perf` (para dar a causa) e em qualquer commit com mais de 100 linhas alteradas.

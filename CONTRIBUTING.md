@@ -14,6 +14,7 @@ git config rebase.autoSquash true
 - **Um assunto por branch**, com o nome `tipo/assunto`: `feat/assistente-ia`, `fix/cabecalho-celular`, `chore/ci-typegen`. As fatias de um mesmo PRD contam como um assunto.
 - **Mudança que também mexe na API** usa uma branch de mesmo nome no `dominio-api`. O E2E do CI procura essa branch; se ela não existir, usa a `main` da API.
 - Apareceu outro assunto no meio do caminho (ferramenta, CI, correção alheia)? Ele vai para outra branch, a partir da `main`.
+- **Branch que só fica verde com outra** (a correção de dependência sem a qual o CI não passa, por exemplo): faça `git merge` da branch de suporte na principal e abra **um PR só** para a `main`, dizendo no corpo o que veio junto. Não abra PR com base em outra branch.
 
 ## Commit
 
