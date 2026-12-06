@@ -70,7 +70,7 @@ O CI recusa `fixup!` esquecido. **Depois que o PR foi revisado ou entrou na main
 
 ## PR e main
 
-- **Tudo entra na `main` por PR com o CI verde.** A `main` é protegida no GitHub, inclusive para quem é dono do repositório.
+- **Tudo entra na `main` por PR com o CI verde.** No front, a `main` é protegida no GitHub, inclusive para quem é dono do repositório: só aceita PR com os checks verdes. Na API, a trava entra quando o repositório ficar público (ADR-037); até lá, o merge só acontece com o CI verde.
 - **Entra por merge commit, não por squash.** Os commits por assunto ficam inteiros para `git bisect` e `git revert`, e `git log --first-parent main` lê como a lista de PRs.
 - O template do PR traz a lista do que conferir antes.
 
