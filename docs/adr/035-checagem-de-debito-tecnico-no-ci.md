@@ -4,8 +4,8 @@
 - **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
-- **Tags**: front, qualidade, CI, manutenção
-- **Repositórios**: Dominio
+- **Tags**: front, API, qualidade, CI, manutenção
+- **Repositórios**: Dominio + dominio-api
 
 ## Contexto e problema
 
@@ -27,7 +27,7 @@ O CI checava tipos, testes, build e E2E. Nada disso falha por código morto: um 
 
 ## Decisão
 
-**knip para o que é sem uso, e um script curto para o resto.** Tudo roda com `npm run check:debt`, no CI (job "Tipos, testes de regra e débito técnico") e localmente:
+**knip para o que é sem uso, e um script curto para o resto.** Tudo roda com `npm run check:debt`, localmente e no CI dos dois repositórios: no front, no job "Tipos, testes de regra e débito técnico"; na API, no job "Tipos e testes de unidade".
 
 ```
 knip && knip --production --exports && node scripts/check-debt.mjs
@@ -49,13 +49,19 @@ Uma mudança só entra se não deixar débito novo.
 
 Um export usado só dentro do próprio arquivo passa (`ignoreExportsUsedInFile`): o código está vivo, o export é que sobra.
 
+O marcador de pendência é procurado em `app/`, `components/`, `hooks/`, `lib/`, `e2e/` e `scripts/` no front, e em `src/`, `scripts/` e `prisma/` na API.
+
+### Lint na API
+
+ESLint com typescript-eslint. As regras que usam os tipos rodam só no código do app (o que o `tsconfig.json` compila), por causa de duas: `no-floating-promises` e `no-misused-promises`. O Express 4 não captura promise rejeitada, e uma delas já derrubou a API. `no-explicit-any` e as `no-unsafe-*` ficam desligadas pelo mesmo motivo do front: Prisma `Json` e respostas da Pluggy e das IAs chegam sem tipo e são validadas na borda. O motivo de cada regra desligada está no `eslint.config.mjs` da API.
+
 Uma regra que só os testes usam sai junto com o teste. Se a tela vier depois, a regra volta com ela, e o git guarda a versão antiga.
 
 ### Teto do lint
 
 Cada regra tem um teto em `scripts/debt-baseline.json`. Passar do teto falha. Ficar abaixo também falha, com o pedido de baixar o teto no mesmo commit. Assim o número só desce. Regra fora da lista tem teto zero.
 
-O teto atual de cada regra está em `scripts/debt-baseline.json`. As regras com teto, e o motivo:
+O teto atual de cada regra está no `scripts/debt-baseline.json` de cada repositório. A API começou sem aviso, então lá nenhuma regra tem teto. No front, as regras com teto, e o motivo:
 
 | Regra | Por que tem teto |
 | --- | --- |
@@ -70,7 +76,7 @@ Toda exceção fica escrita com o motivo, no mesmo PR que a cria:
 
 - **Export mantido de propósito**: tag JSDoc `@public` no próprio símbolo, com o motivo. Hoje só `BRAND_CALL`, a fonte do texto que a API repete (ADR-030).
 - **Kit shadcn** (`components/ui`): em `knip.jsonc`, os exports desses arquivos não são cobrados. As peças de cada componente vêm juntas, mas o arquivo em si precisa estar em uso.
-- **Entradas sem import**: `scripts/*.mjs`, rodados à mão, e `public/sw.js`, que o navegador carrega por URL.
+- **Entradas sem import**: no front, `scripts/*.mjs`, rodados à mão, e `public/sw.js`, que o navegador carrega por URL; na API, `scripts/*.{ts,mjs}`, os backfills e utilitários rodados à mão.
 
 ### Além da checagem
 
@@ -88,7 +94,8 @@ Nem o knip nem o script leem documentação. Quem muda uma tela também atualiza
 
 ### Negativas
 
-- **Uma dependência de desenvolvimento a mais** (`knip`), que precisa acompanhar as versões do Next e do TypeScript.
+- **Dependências de desenvolvimento a mais**: `knip` nos dois repositórios, e `eslint` com `typescript-eslint` na API. Precisam acompanhar as versões do Next e do TypeScript.
+- **O script tem uma cópia em cada repositório**, com as pastas de cada um: mudar a regra é mudar as duas.
 - **Import dinâmico por string montada** não é visto. O projeto não usa esse padrão hoje.
 - **Mudança pequena pode exigir limpeza alheia**: se o lint melhorar sem querer, o PR precisa baixar o teto.
 - **Funcionalidade adiada some do código.** Exemplo: `deleteTransaction` saiu porque nenhuma tela usa a exclusão definitiva. A Bússola desfaz uma transação com `cancelTransaction`. Se a exclusão definitiva for necessária, a função volta com a tela que a usa.
@@ -96,4 +103,4 @@ Nem o knip nem o script leem documentação. Quem muda uma tela também atualiza
 ## Links
 
 - [ADR-022](022-logica-pura-testavel-e-mvvm.md), [ADR-034](034-cache-das-leituras-com-tanstack-query.md), [ADR-037](037-fluxo-de-commits-e-prs.md)
-- `knip.jsonc`, `scripts/check-debt.mjs`, `scripts/debt-baseline.json`
+- `knip.jsonc`, `scripts/check-debt.mjs`, `scripts/debt-baseline.json` (nos dois repositórios) e o `eslint.config.mjs` da API

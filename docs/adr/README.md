@@ -59,7 +59,7 @@ Os ADRs dizem **como o projeto é hoje**: as decisões e as regras de negócio q
 | [032](032-reserva-por-grupo-sem-cartao.md) | Reserva por grupo (Segurança, Planejado, Futuro), sem cartão obrigatório | Dominio + dominio-api |
 | [033](033-composicao-do-saldo-das-reservas.md) | Composição do saldo das reservas, reserva Guardado e ajuste automático | Dominio + dominio-api |
 | [034](034-cache-das-leituras-com-tanstack-query.md) | Cache das leituras com TanStack Query e invalidação por domínio | Dominio |
-| [035](035-checagem-de-debito-tecnico-no-ci.md) | Checagem de débito técnico em toda mudança: knip, teto do lint e sem TODO | Dominio |
+| [035](035-checagem-de-debito-tecnico-no-ci.md) | Checagem de débito técnico em toda mudança: knip, teto do lint e sem TODO | Dominio + dominio-api |
 | [036](036-assistente-com-ia-e-conexao-por-mcp.md) | Assistente com IA (chave da própria pessoa) e tools compartilhadas com o MCP | Dominio + dominio-api |
 | [037](037-fluxo-de-commits-e-prs.md) | Fluxo de commits e PRs conferido no CI | Dominio + dominio-api |
 | [038](038-entrada-demo-e-primeiro-uso.md) | Entrada: página pública, demo, aceite e primeiro uso guiado | Dominio + dominio-api |
