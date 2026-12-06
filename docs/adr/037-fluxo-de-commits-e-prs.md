@@ -1,6 +1,7 @@
 # ADR-037: Fluxo de commits e PRs conferido no CI
 
 - **Data**: 2026-12-06
+- **Revisado**: 2026-12-06
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: qualidade, git, CI, processo
@@ -44,11 +45,11 @@ O CI confere o código, não o histórico, e regra que depende de memória não 
 - **O corpo é obrigatório** em `fix` e `perf` (para dar a causa) e em qualquer commit com mais de 100 linhas alteradas.
 - **Um assunto por commit**, com cerca de 400 linhas alteradas como referência ([Google, *Small CLs*](https://google.github.io/eng-practices/review/developer/small-cls.html)).
 - **Ajuste antes da revisão vira `--fixup`** e é absorvido com `--autosquash`. Depois da revisão, a correção vira um commit novo.
-- **Regra nova em `lib/` vem com o teste no mesmo commit**, ou o corpo diz onde o teste está.
+- **Regra nova em `lib/` (no front) ou código novo em `src/` (na API) vem com o teste no mesmo commit**, ou o corpo diz onde o teste está.
 
 ## Confirmação
 
-O `scripts/check-commits.mjs` roda nos PRs, no job "Tipos, testes de regra e débito técnico".
+O `scripts/check-commits.mjs` roda nos PRs dos dois repositórios: no front, no job "Tipos, testes de regra e débito técnico"; na API, no job "Tipos e testes de unidade". A cópia da API cobra o teste por `src/` e `*.spec.ts`, no lugar de `lib/` e `*.test.ts`.
 
 **Bloqueia o PR:**
 
@@ -61,7 +62,7 @@ O `scripts/check-commits.mjs` roda nos PRs, no job "Tipos, testes de regra e dé
 **Só avisa:**
 
 - commit com mais de 400 linhas;
-- `lib/` mudou sem teste.
+- `lib/` (no front) ou `src/` (na API) mudou sem teste.
 
 O hook `.githooks/commit-msg` faz a mesma checagem na hora de gravar o commit.
 
@@ -87,7 +88,7 @@ Na API, a mesma trava entra quando o repositório ficar público, porque o plano
 - 72 caracteres apertam o assunto em português: o PRD e o detalhe vão para o corpo.
 - O hook precisa ser ligado à mão em cada clone (`git config core.hooksPath .githooks`). Sem ele, o erro só aparece no CI.
 - A proteção da `main` vale também para o dono: até um hotfix passa por PR e espera o CI.
-- É um script próprio para manter, e precisa ser copiado para o dominio-api.
+- É um script próprio para manter, com uma cópia em cada repositório: mudar a regra é mudar as duas.
 
 ## Links
 
