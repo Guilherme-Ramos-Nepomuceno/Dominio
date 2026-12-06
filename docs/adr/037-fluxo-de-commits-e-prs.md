@@ -68,12 +68,10 @@ O hook `.githooks/commit-msg` faz a mesma checagem na hora de gravar o commit.
 
 A regra vale a partir desta data: os commits já publicados não são reescritos.
 
-**A `main` do front é protegida no GitHub,** inclusive para o dono:
+**A `main` dos dois repositórios é protegida no GitHub,** inclusive para o dono:
 - só aceita PR;
-- o PR só entra com os três checks verdes: tipos, testes e débito; build; E2E;
+- o PR só entra com os checks verdes. No front: tipos, testes e débito; build; E2E. Na API: tipos e testes de unidade; migrations do zero e integração; dependências;
 - push direto, push forçado e apagar a `main` são recusados.
-
-Na API, a mesma trava entra quando o repositório ficar público, porque o plano grátis do GitHub não a oferece em repositório privado. Até lá, a regra é a mesma, mas depende de só fazer o merge com o CI verde.
 
 ## Consequências
 
