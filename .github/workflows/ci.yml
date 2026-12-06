@@ -9,6 +9,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Os jobs só leem o código (o upload do relatório do Playwright usa o token
+# próprio dos artefatos): o token do CI não escreve no repositório, nem num
+# PR vindo de fork.
+permissions:
+  contents: read
+
 jobs:
   check:
     name: Tipos, testes de regra e débito técnico
