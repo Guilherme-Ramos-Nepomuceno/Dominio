@@ -8,6 +8,7 @@ Os ADRs dizem **como o projeto é hoje**: as decisões e as regras de negócio q
 
 - **Vale o que está escrito.** Se o código e o ADR discordam, um dos dois está errado: corrija o código ou corrija o ADR, no mesmo PR.
 - **Decisão nova que muda uma regra antiga corrige o ADR antigo no mesmo PR.** O ADR antigo passa a dizer a regra nova, ou aponta para o ADR que agora a define. Nada de "Resolvido em", "antes era" ou "complementado depois" no texto.
+- **PRD não entra no repositório nem é citado em ADR.** O PRD serve para planejar a implementação e fica defasado logo; fica em `docs/prd/`, que o git ignora. O que foi decidido, e por quê, vai para o ADR.
 - **Cada regra mora num ADR só.** Os outros apontam para ele em vez de repetir. Exemplo: a ordem de publicação está no ADR-012, e o ADR-024 só aponta.
 - **Revisado** no cabeçalho traz a data da última correção de conteúdo.
 - **Status**: `Proposto` (ainda não vale), `Aceito` (vale) ou `Substituído por ADR-NNN`, quando a decisão inteira foi trocada. Nesse caso o texto fica curto: o que era, e por que saiu.

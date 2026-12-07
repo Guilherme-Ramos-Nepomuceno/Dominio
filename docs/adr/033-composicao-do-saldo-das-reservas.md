@@ -6,7 +6,6 @@
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: reservas, investimentos, pluggy, modelo
 - **Repositórios**: Dominio (telas e lib) e dominio-api (modelo, regra e migração)
-- **Origem**: [PRD-001](../prd/001-reservas-e-objetivos-simplificados.md), fatias 2 e 3
 
 ## Contexto e problema
 
@@ -15,7 +14,7 @@ O saldo de uma reserva era um número: digitado à mão ou, com um investimento 
 ## Opções consideradas
 
 - **Saldo só como número** (como era): não diz onde o dinheiro está e fica errado depois de um resgate.
-- **Saldo calculado como a soma das partes**, sem total gravado: fica com uma fonte de verdade só, mas obriga a mudar todos os caminhos que escrevem o saldo (sync, sobra do mês, desejos, "Guardar ou retirar"). Esse era o maior custo do PRD.
+- **Saldo calculado como a soma das partes**, sem total gravado: fica com uma fonte de verdade só, mas obriga a mudar todos os caminhos que escrevem o saldo (sync, sobra do mês, desejos, "Guardar ou retirar"). É a opção mais cara de implementar.
 - **Total gravado, com a composição por cima** (escolhida): nenhum caminho antigo muda, e o "sem detalhar" absorve a diferença.
 - No resgate, **pedir confirmação antes de ajustar** foi descartado, porque quebraria o automático. O app ajusta e avisa, com a opção de corrigir.
 
@@ -75,5 +74,5 @@ Roda depois de cada sync de investimentos e ao listar investimentos. É idempote
 
 ## Links
 
-- [PRD-001](../prd/001-reservas-e-objetivos-simplificados.md), [ADR-031](031-reservas-alocadas-em-objetivos.md), [ADR-032](032-reserva-por-grupo-sem-cartao.md)
+- [ADR-031](031-reservas-alocadas-em-objetivos.md), [ADR-032](032-reserva-por-grupo-sem-cartao.md)
 - [ADR-024](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md), [ADR-028](../../../dominio-api/docs/adr/028-saude-da-conexao-e-investimentos-da-pluggy.md)

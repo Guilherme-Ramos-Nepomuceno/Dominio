@@ -31,7 +31,7 @@ O CI confere o código, não o histórico, e regra que depende de memória não 
 
 1. **Só a convenção escrita**: custo zero, mas foi assim que os problemas acima apareceram.
 2. **commitlint + husky**: é o padrão de mercado para o formato da mensagem. São duas dependências que não cobrem tamanho, corpo nem teste, e o husky se instala pelo `prepare`, que roda também no build da Vercel.
-3. **Squash de todo PR**: deixa a `main` limpa sem esforço. Em troca, junta as fatias do PRD-002 num commit só e deixa o `bisect` grosseiro.
+3. **Squash de todo PR**: deixa a `main` limpa sem esforço. Em troca, junta as etapas de uma funcionalidade num commit só e deixa o `bisect` grosseiro.
 4. **Script próprio no CI, hook local, `main` protegida e merge commit.**
 
 ## Decisão
@@ -83,7 +83,7 @@ A regra vale a partir desta data: os commits já publicados não são reescritos
 ### Negativas
 
 - Escrever o corpo e dividir os commits custa tempo, mesmo em mudança pequena.
-- 72 caracteres apertam o assunto em português: o PRD e o detalhe vão para o corpo.
+- 72 caracteres apertam o assunto em português: o detalhe vai para o corpo.
 - O hook precisa ser ligado à mão em cada clone (`git config core.hooksPath .githooks`). Sem ele, o erro só aparece no CI.
 - A proteção da `main` vale também para o dono: até um hotfix passa por PR e espera o CI.
 - É um script próprio para manter, com uma cópia em cada repositório: mudar a regra é mudar as duas.

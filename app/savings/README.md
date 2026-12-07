@@ -9,7 +9,7 @@ Permite dizer: "Do meu saldo total de R$ 10.000, R$ 2.000 são para emergência"
 ## Especificações técnicas
 
 - **Entidade**: `SavingsGoal` (a UX chama de "Reservas").
-- **Grupo**: campo `kind` com lista fixa (`SAVINGS_KINDS` em `lib/goal-allocation.ts`): `SEGURANCA`, `PLANEJADO`, `FUTURO`, `GUARDADO` (padrão). Valores antigos (`EMERGENCIA`, `VIAGEM`, `CURTO_PRAZO`, `LONGO_PRAZO`, `OUTRO`) ainda existem no banco e são lidos como o grupo equivalente (`normalizeSavingsKind`). O grupo é sugerido pelo nome (`suggestSavingsKind`). Ver [PRD-001](../../docs/prd/001-reservas-e-objetivos-simplificados.md).
+- **Grupo**: campo `kind` com lista fixa (`SAVINGS_KINDS` em `lib/goal-allocation.ts`): `SEGURANCA`, `PLANEJADO`, `FUTURO`, `GUARDADO` (padrão). Valores antigos (`EMERGENCIA`, `VIAGEM`, `CURTO_PRAZO`, `LONGO_PRAZO`, `OUTRO`) ainda existem no banco e são lidos como o grupo equivalente (`normalizeSavingsKind`). O grupo é sugerido pelo nome (`suggestSavingsKind`).
 - **Cartão e meta**: não são mais pedidos. `cardId` é opcional na API e a meta pode ser zero (sem meta).
 - **Saldo**: `currentAmount`. Se a reserva tem investimentos do banco ligados (ADR-028), o saldo vem do banco e não é editado à mão.
 - **Separado para objetivos**: `allocatedTo` (lista de objetivo e valor). O livre é o saldo menos o que está separado (`freeOfSavings`).
