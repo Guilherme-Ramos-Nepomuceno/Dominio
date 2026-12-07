@@ -12,7 +12,7 @@ Minha semana e Planejar mês só falavam de limite, de quanto faltava e de estou
 ## Opções consideradas
 
 - Vitórias calculadas a partir de dados reais, com limiares explícitos
-- Gamificação com pontos, níveis ou ranking (fora de escopo no PRD)
+- Gamificação com pontos, níveis ou ranking (fora de escopo)
 - Apenas mensagens motivacionais genéricas
 
 ## Decisão

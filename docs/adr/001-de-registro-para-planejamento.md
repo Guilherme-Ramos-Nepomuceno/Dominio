@@ -48,5 +48,4 @@ O `MonthPlan` tem status (rascunho → confirmado → encerrado) e guarda o plan
 
 ## Links
 
-- PRD "Domínio: do registro ao planejamento" (Claude Docs)
 - [ADR-002](../../../dominio-api/docs/adr/002-desejos-do-mes.md), [ADR-003](../../../dominio-api/docs/adr/003-limite-semanal-dinamico.md), [ADR-004](../../../dominio-api/docs/adr/004-inicio-do-mes-configuravel.md)

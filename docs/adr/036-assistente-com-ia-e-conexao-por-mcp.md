@@ -65,4 +65,3 @@ As mesmas tools são servidas por um servidor MCP remoto, para quem usa Claude, 
 - [ADR-011 (dominio-api)](../../../dominio-api/docs/adr/011-endurecimento-de-seguranca-da-api.md): segurança da API, na mesma linha da chave criptografada e do hash dos tokens.
 - [ADR-040](040-conexao-de-outras-ias-por-mcp.md)
 - [ADR-024 (dominio-api)](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md)
-- [PRD-002](../prd/002-abertura-ao-publico.md): LGPD, exportação, exclusão da conta e modo demo.

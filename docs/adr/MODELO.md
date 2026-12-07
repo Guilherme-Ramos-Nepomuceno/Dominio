@@ -13,7 +13,6 @@ Apague os comentários ao preencher.
 - **Decisores**: Nome
 - **Tags**: produto, ui, dados...
 - **Repositórios**: Dominio | dominio-api | Dominio + dominio-api
-- **Origem**: <!-- opcional: PRD, fatia, issue -->
 
 ## Contexto e problema
 

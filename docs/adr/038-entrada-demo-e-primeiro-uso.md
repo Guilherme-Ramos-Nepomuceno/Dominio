@@ -5,7 +5,6 @@
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: produto, onboarding, demo, ui
 - **Repositórios**: Dominio + dominio-api
-- **Origem**: [PRD-002](../prd/002-abertura-ao-publico.md), seções 5.2, 5.3 e 5.9 a 5.11, e o guiado nas telas reais
 
 ## Contexto e problema
 
@@ -93,5 +92,5 @@ Para quem chega sem banco conectado, a tela do banco segue o [ADR-025](../../../
 
 ## Links
 
-- [PRD-002](../prd/002-abertura-ao-publico.md), [ADR-030](030-identidade-da-marca.md), [ADR-036](036-assistente-com-ia-e-conexao-por-mcp.md)
+- [ADR-030](030-identidade-da-marca.md), [ADR-036](036-assistente-com-ia-e-conexao-por-mcp.md)
 - [ADR-009 (dominio-api)](../../../dominio-api/docs/adr/009-eventos-de-produto-e-admin.md), [ADR-025 (dominio-api)](../../../dominio-api/docs/adr/025-conexao-pluggy-pelo-widget-e-webhook.md), [ADR-039 (dominio-api)](../../../dominio-api/docs/adr/039-dados-de-quem-usa.md)

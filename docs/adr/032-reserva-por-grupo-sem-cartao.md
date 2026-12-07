@@ -6,7 +6,6 @@
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: reservas, objetivos, ui, modelo
 - **Repositórios**: Dominio (telas e lib) e dominio-api (modelo e validação)
-- **Origem**: [PRD-001](../prd/001-reservas-e-objetivos-simplificados.md), fatias 1 e 4
 
 ## Contexto e problema
 
@@ -17,7 +16,7 @@ Criar uma reserva pedia 6 campos, incluindo um cartão com débito que o backend
 - **Manter os 5 tipos**: misturam propósito com prazo, e "Viagem" repete o objetivo.
 - **Grupos por prazo em anos** (até 1, de 3 a 5, mais de 10): as fontes não concordam nos cortes, e a pessoa teria de informar um número que ela não sabe.
 - **Só o nome livre, sem grupo**, como nas Caixinhas do Nubank: é simples, mas a lista não se organiza nem separa a emergência do resto.
-- **Três grupos pelo propósito, com o nome livre para o detalhe** (escolhida). A pesquisa está no [PRD-001](../prd/001-reservas-e-objetivos-simplificados.md), seção 5.5.
+- **Três grupos pelo propósito, com o nome livre para o detalhe** (escolhida): segue o padrão de bancos e apps, que separam a reserva de emergência do dinheiro com destino.
 
 ## Decisão
 
@@ -40,7 +39,7 @@ Criar uma reserva pedia 6 campos, incluindo um cartão com débito que o backend
 ### Negativas
 
 - Valores antigos ficam no banco até uma decisão à parte; leitores novos precisam passar por `normalizeSavingsKind`.
-- Os três grupos não foram validados com pessoas: é uma decisão de produto apoiada em padrões de bancos e apps (PRD-001).
+- Os três grupos não foram validados com pessoas: é uma decisão de produto apoiada em padrões de bancos e apps.
 - Se a separação de algum valor falhar ao criar o objetivo, ele já existe; o app abre a tela de separar para tentar de novo.
 
 ## Links

@@ -35,5 +35,8 @@ next-env.d.ts
 /blob-report/
 /playwright/.cache/
 
+# PRDs: planejamento local, não sobem (docs/adr/README.md)
+/docs/prd/
+
 # Quadro das telas (npm run telas)
 /.telas/
