@@ -12,7 +12,8 @@ function subscribe(onChange: () => void) {
     return () => window.removeEventListener("auth-change", onChange)
 }
 
-// Quem já entrou vê "Abrir o app" no lugar de "Criar conta". No servidor a
+// Quem está no demo vê "Abrir o app" no lugar de "Criar conta" (conta de
+// verdade nem para aqui: vai direto para o app, ver lib/entry.ts). No servidor a
 // página sai sempre como para quem chega (é o que o link do LinkedIn mostra).
 function useSignedIn(): boolean {
     return useSyncExternalStore(subscribe, isAuthenticated, () => false)

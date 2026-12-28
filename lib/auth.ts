@@ -1,4 +1,5 @@
 import { fetchApi, ApiError } from './api';
+import { USER_SESSION_KEY } from './entry';
 
 const CONNECTION_ERROR_MESSAGE = "Não foi possível conectar ao servidor. Tente novamente.";
 
@@ -15,7 +16,7 @@ export interface User {
 }
 
 const AUTH_KEYS = {
-    USER_SESSION: "finance-user-session",
+    USER_SESSION: USER_SESSION_KEY,
 } as const;
 
 // --- Auth Actions ---
