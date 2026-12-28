@@ -45,7 +45,7 @@ Regras: ao lado da marca, só a assinatura. Nenhuma tela mostra duas frases. A c
 - header `x-dominio-webhook-secret`, registrado na Pluggy;
 - e-mails internos das contas de casal e demo (`@internal.dominio.app`, `@demo.dominio.app`);
 - usuário, banco e contêiner do Docker local;
-- endereços na Vercel e no Render, até haver domínio próprio.
+- endereço da API no Render, usado pela Pluggy e pelo MCP, e o antigo do app na Vercel, que segue no ar (ADR-012).
 
 **Ícone: Torre em D.** O D de Destinne é feito das camadas da torre do mês: orçamento, grupos e, embaixo, a margem livre em azul-claro. O desenho mestre é `public/brand/icon.svg`, e os PNGs do PWA saem de `scripts/brand-icons.mjs`. No app, o desenho é o `BrandMark` (`components/brand/brand.tsx`).
 

@@ -1,7 +1,7 @@
 # ADR-012: Front na Vercel, API no Render e ordem fixa de publicação
 
 - **Data**: 2026-10-30
-- **Revisado**: 2026-12-07
+- **Revisado**: 2026-12-28
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: infraestrutura, deploy
@@ -26,7 +26,7 @@ Para as migrations da API em produção:
 
 ## Decisão
 
-- **Front** na Vercel (`dominio-fawn.vercel.app`), e **API** no Render, atrás de proxy, por isso `TRUST_PROXY=1`.
+- **Front** na Vercel (`destinne.vercel.app`; o endereço antigo, `dominio-fawn.vercel.app`, segue no ar para quem já usa), e **API** no Render, atrás de proxy, por isso `TRUST_PROXY=1`.
 - **npm** é o gerenciador de pacotes dos dois repositórios. Só o `package-lock.json` vale.
 - **Ordem de publicação:**
   1. variáveis de ambiente no Render (`JWT_SECRET`, `TRUST_PROXY`, `CORS_ORIGINS` quando necessário);
