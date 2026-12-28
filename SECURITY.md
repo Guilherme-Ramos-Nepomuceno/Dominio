@@ -1,12 +1,12 @@
 # Segurança
 
-O Domínio guarda dados financeiros de pessoas reais. Se você achou uma falha, obrigado por avisar, e por avisar em particular.
+O Destinne guarda dados financeiros de pessoas reais. Se você achou uma falha, obrigado por avisar, e por avisar em particular.
 
-Esta é a política do front. A da API, no [dominio-api](https://github.com/Guilherme-Ramos-Nepomuceno/dominio-api/blob/main/SECURITY.md), é a mesma. Se não souber de qual lado está a falha, relate em qualquer um dos dois.
+Esta é a política do front. A da API, no [destinne-api](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/SECURITY.md), é a mesma. Se não souber de qual lado está a falha, relate em qualquer um dos dois.
 
 ## Como relatar
 
-Use o relato privado do GitHub: aba **Security**, botão **Report a vulnerability** ([link direto](https://github.com/Guilherme-Ramos-Nepomuceno/Dominio/security/advisories/new)). Só o mantenedor vê o relato.
+Use o relato privado do GitHub: aba **Security**, botão **Report a vulnerability** ([link direto](https://github.com/Guilherme-Ramos-Nepomuceno/destinne/security/advisories/new)). Só o mantenedor vê o relato.
 
 **Não abra issue pública**, nem PR com a correção antes de combinar: os dois expõem a falha antes de a versão hospedada ser corrigida.
 
@@ -23,7 +23,7 @@ A falha corrigida entra num commit normal, e o aviso de segurança no GitHub é 
 - rodar script na página de outra pessoa (XSS): a sessão fica no `localStorage`, então um XSS leva a conta;
 - ver ou alterar dados de outra pessoa ou de outra conta do casal;
 - levar alguém a aprovar um acesso MCP para um site que não é o que a tela mostra;
-- redirecionar para fora do Domínio a partir de um link do Domínio (open redirect);
+- redirecionar para fora do Destinne a partir de um link do Destinne (open redirect);
 - dado pessoal em log, na URL, em cache compartilhado ou no histórico do repositório.
 
 ## O que fica de fora

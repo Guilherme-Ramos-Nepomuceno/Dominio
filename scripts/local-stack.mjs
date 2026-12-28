@@ -1,14 +1,13 @@
 // Pilha local completa para testes: banco de teste (Postgres em container,
 // porta 5434) + API de teste (porta 3334) + front em build de produção
-// (porta 3100). A API vem de ../dominio-api ou de DOMINIO_API_DIR.
+// (porta 3100). A API vem de ../destinne-api ou de DESTINNE_API_DIR.
 //
 //   node scripts/local-stack.mjs up     sobe tudo e fica rodando (Ctrl+C para)
 //   node scripts/local-stack.mjs test   roda todos os testes dos dois repos
 import { spawn, spawnSync } from "node:child_process"
-import path from "node:path"
+import { API_DIR } from "./api-dir.mjs"
 
 const WEB_DIR = process.cwd()
-const API_DIR = process.env.DOMINIO_API_DIR ?? path.resolve(WEB_DIR, "../dominio-api")
 const API_URL = "http://localhost:3334"
 
 function run(label, command, cwd, env) {

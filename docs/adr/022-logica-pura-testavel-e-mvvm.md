@@ -35,4 +35,4 @@ As regras de dinheiro (limite do dia, divisão do casal, bússola, contas a paga
 
 ## Links
 
-- [ADR-017](017-bussola-no-lugar-de-estatisticas.md), [ADR-019 (dominio-api)](../../../dominio-api/docs/adr/019-divisao-das-contas-do-casal.md)
+- [ADR-017](017-bussola-no-lugar-de-estatisticas.md), [ADR-019 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/019-divisao-das-contas-do-casal.md)

@@ -12,7 +12,7 @@ Apague os comentários ao preencher.
 - **Status**: Proposto | Aceito | Substituído por [ADR-NNN](NNN-....md)
 - **Decisores**: Nome
 - **Tags**: produto, ui, dados...
-- **Repositórios**: Dominio | dominio-api | Dominio + dominio-api
+- **Repositórios**: destinne | destinne-api | destinne + destinne-api
 
 ## Contexto e problema
 

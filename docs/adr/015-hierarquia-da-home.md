@@ -40,4 +40,4 @@ A lógica fica em `lib/home.ts`, com testes: `homeToday` decide entre os estados
 
 ## Links
 
-- [ADR-003 (dominio-api)](../../../dominio-api/docs/adr/003-limite-semanal-dinamico.md), [ADR-010](010-vitorias-e-sequencia-no-azul.md), [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-018 (dominio-api)](../../../dominio-api/docs/adr/018-sobra-da-semana-configuravel.md)
+- [ADR-003 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/003-limite-semanal-dinamico.md), [ADR-010](010-vitorias-e-sequencia-no-azul.md), [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-018 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/018-sobra-da-semana-configuravel.md)

@@ -34,7 +34,7 @@ Para as migrations da API em produção:
   3. merge na `main` da API. Com os três checks verdes, o job **Publica** do CI aplica as migrations no banco de produção e chama o deploy hook do Render. O auto-deploy do Render fica desligado, então a API nova nunca sobe antes da migration. Se a migration falha, nada é publicado;
   4. front, depois que a API nova estiver no ar;
   5. teste de login no domínio de produção.
-- Configuração do job (segredos e Render): [README da API, seção Publicação](https://github.com/Guilherme-Ramos-Nepomuceno/dominio-api#publicação).
+- Configuração do job (segredos e Render): [README da API, seção Publicação](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api#publicação).
 - Funcionalidade nova só vai para produção depois de compilar e testar localmente por completo. Scripts de correção de dados podem rodar quando necessário.
 
 ### Consequências positivas
@@ -51,4 +51,4 @@ Para as migrations da API em produção:
 
 ## Links
 
-- [ADR-011 (dominio-api)](../../../dominio-api/docs/adr/011-endurecimento-de-seguranca-da-api.md), [ADR-024 (dominio-api)](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md)
+- [ADR-011 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/011-endurecimento-de-seguranca-da-api.md), [ADR-024 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/024-migrations-somente-aditivas.md)

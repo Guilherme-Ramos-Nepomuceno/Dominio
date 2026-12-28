@@ -5,7 +5,7 @@
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: MCP, OAuth, IA, segurança
-- **Repositórios**: dominio-api + Dominio
+- **Repositórios**: destinne-api + destinne
 - **Origem**: separado do [ADR-036](036-assistente-com-ia-e-conexao-por-mcp.md) em 2026-12-06
 
 ## Contexto e problema
@@ -20,7 +20,7 @@ Quem paga Claude Pro ou ChatGPT Plus em geral não tem chave de API, então não
 
 ## Decisão
 
-Servidor em `dominio-api/src/mcp/`, com as mesmas tools do [ADR-036](036-assistente-com-ia-e-conexao-por-mcp.md):
+Servidor em `destinne-api/src/mcp/`, com as mesmas tools do [ADR-036](036-assistente-com-ia-e-conexao-por-mcp.md):
 
 - Servidor MCP remoto em `POST /mcp` (Streamable HTTP, sem sessão), com as mesmas tools. A escrita aplica direto, porque o cliente (Claude, ChatGPT...) já pede confirmação pela anotação `readOnlyHint: false`. Só aparece com o escopo `dominio:write`.
 - OAuth 2.1 do SDK do MCP (registro dinâmico, PKCE, rotação do refresh, revogação, metadados). O `McpAccessService` é o provider: o `/authorize` manda para a tela `/conectar-ia` do app, onde a pessoa escolhe a conta (a ativa) e se permite escrita.
@@ -31,13 +31,13 @@ Servidor em `dominio-api/src/mcp/`, com as mesmas tools do [ADR-036](036-assiste
 
 ## Confirmação
 
-`mcp-access.int.spec.ts` (dominio-api) e `lib/__tests__/mcp-consent.test.ts`.
+`mcp-access.int.spec.ts` (destinne-api) e `lib/__tests__/mcp-consent.test.ts`.
 
 ## Consequências
 
 ### Positivas
 
-- Quem só tem assinatura usa o Domínio pela IA que já paga, com o mesmo cálculo das telas.
+- Quem só tem assinatura usa o Destinne pela IA que já paga, com o mesmo cálculo das telas.
 - Um acesso vazado vale para uma conta só e cai com "Sair de todos os aparelhos".
 
 ### Negativas
@@ -47,4 +47,4 @@ Servidor em `dominio-api/src/mcp/`, com as mesmas tools do [ADR-036](036-assiste
 
 ## Links
 
-- [ADR-036](036-assistente-com-ia-e-conexao-por-mcp.md), [ADR-039 (dominio-api)](../../../dominio-api/docs/adr/039-dados-de-quem-usa.md)
+- [ADR-036](036-assistente-com-ia-e-conexao-por-mcp.md), [ADR-039 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/039-dados-de-quem-usa.md)

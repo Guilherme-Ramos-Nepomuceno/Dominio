@@ -1,6 +1,6 @@
-# Domínio
+# Destinne
 
-Front do Domínio: planejamento financeiro pessoal e do casal. A pessoa planeja o mês, acompanha a semana e vê para onde foi o dinheiro. Os dados vêm da API ([dominio-api](../dominio-api)), e as contas bancárias podem ser ligadas pela Pluggy.
+Front do Destinne: planejamento financeiro pessoal e do casal. A pessoa planeja o mês, acompanha a semana e vê para onde foi o dinheiro. Os dados vêm da API ([destinne-api](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api)), e as contas bancárias podem ser ligadas pela Pluggy.
 
 Next.js 16 (App Router), React 19, TanStack Query e Tailwind 4.
 
@@ -16,7 +16,7 @@ npm run dev        # http://localhost:3001
 | Variável | Para quê | Padrão |
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_URL` | Endereço da API | `http://localhost:3333` |
-| `DOMINIO_API_DIR` | Onde está o repositório da API, para os testes E2E e a pilha local | `../dominio-api` |
+| `DESTINNE_API_DIR` | Onde está o repositório da API, para os testes E2E e a pilha local | `../destinne-api` (ou `../dominio-api`, o nome antigo da pasta) |
 
 ## Comandos
 
