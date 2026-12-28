@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
-import { getCurrentMonth } from "@/lib/date-utils"
 import { resolveMonthChoice, serializeMonthChoice } from "@/lib/month-choice"
 import { getSettings } from "@/lib/storage"
 import {
@@ -47,12 +46,23 @@ function readCachedStartDay(): number {
   }
 }
 
+function readStoredChoice(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
 export function SelectedMonthProvider({ children }: { children: ReactNode }) {
-  const [selectedMonth, setSelectedMonthState] = useState(getCurrentMonth)
-  const [monthStartDay, setMonthStartDay] = useState(1)
-  const [currentMonth, setCurrentMonth] = useState(getCurrentMonth)
+  // Já nasce com o que está salvo: as telas trocam o mês nos efeitos delas, que
+  // rodam antes dos daqui. Não quebra a hidratação porque só as telas de dentro
+  // do app mostram o mês, e elas não saem prontas do servidor (AuthGuard).
+  const [monthStartDay, setMonthStartDay] = useState(readCachedStartDay)
+  const [currentMonth, setCurrentMonth] = useState(() => getCurrentPlanMonthKey(monthStartDay))
+  const [selectedMonth, setSelectedMonthState] = useState(() => resolveMonthChoice(readStoredChoice(), currentMonth))
   // Os mesmos valores para os listeners, que não são refeitos a cada render.
-  const startDayRef = useRef(1)
+  const startDayRef = useRef(monthStartDay)
   const currentMonthRef = useRef(currentMonth)
   const pathname = usePathname()
   // Token com que as configurações foram lidas: o login/cadastro não recarrega
@@ -67,14 +77,8 @@ export function SelectedMonthProvider({ children }: { children: ReactNode }) {
     currentMonthRef.current = current
     setMonthStartDay(startDay)
     setCurrentMonth(current)
-    setSelectedMonthState(resolveMonthChoice(localStorage.getItem(STORAGE_KEY), current))
+    setSelectedMonthState(resolveMonthChoice(readStoredChoice(), current))
   }, [])
-
-  // Carrega o mês salvo só depois do mount (localStorage não existe no SSR) —
-  // evita hydration mismatch entre server (sempre mês atual) e client.
-  useEffect(() => {
-    syncMonth(readCachedStartDay())
-  }, [syncMonth])
 
   // O mês pode virar com o app aberto, ou parado em segundo plano no celular.
   useEffect(() => {
