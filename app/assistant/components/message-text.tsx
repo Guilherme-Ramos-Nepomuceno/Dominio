@@ -21,7 +21,7 @@ function Inline({ text }: { text: string }) {
 export function MessageText({ text }: { text: string }) {
   const blocks = parseBlocks(text)
   return (
-    <div className="space-y-3 text-[15px] leading-relaxed">
+    <div className="space-y-3 break-words text-[15px] leading-relaxed">
       {blocks.map((block, i) => {
         switch (block.type) {
           case "h":

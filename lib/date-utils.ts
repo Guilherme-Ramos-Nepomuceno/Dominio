@@ -19,11 +19,6 @@ export const formatMonth = (dateString: string): string => {
   return `${months[month - 1]} ${year}`
 }
 
-export const getCurrentMonth = (): string => {
-  const date = new Date()
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
-}
-
 // Cartão de crédito com dia de fechamento: uma compra feita NAQUELE dia ou
 // depois já entra na fatura do mês seguinte, não na do mês da compra. Sem
 // dia de fechamento cadastrado, a fatura é simplesmente o mês da compra

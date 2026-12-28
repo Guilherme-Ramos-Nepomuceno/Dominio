@@ -115,6 +115,90 @@ test.describe("Assistente com IA", () => {
     // A mensagem fica na tela para tentar de novo.
     await expect(page.getByText("Como estou esse mês?").last()).toBeVisible()
   })
+
+  test("tela apagou no meio: a resposta que o servidor terminou aparece ao voltar", async ({ page, request }) => {
+    const account = await createAccount(request)
+    seedConnection(account.id)
+    await login(page, account)
+    // Conexão cortada: o stream acaba sem "done".
+    await mockSse(page, [
+      { type: "conversation", id: "conv-queda", title: null },
+      { type: "text", delta: "Você gastou" },
+    ])
+    const question = "Quanto gastei com mercado?"
+    let reads = 0
+    await page.route(`${API_URL}/assistant/conversations/conv-queda`, (route) => {
+      reads += 1
+      // Primeiro a rede ainda não voltou, depois o servidor segue respondendo.
+      if (reads === 1) return route.abort()
+      const ready = reads > 2
+      const at = new Date().toISOString()
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({
+          id: "conv-queda", title: null, provider: "ANTHROPIC", model: "claude-opus-5-5", updatedAt: at, canContinue: true, actions: [],
+          pendingMessage: ready ? null : question,
+          transcript: ready
+            ? [
+                { id: "u1", role: "user", text: question, at },
+                { id: "a1", role: "assistant", text: "Você gastou R$ 820 com mercado.", stop: "end", at },
+              ]
+            : [],
+        }),
+      })
+    })
+
+    await page.goto("/assistant")
+    await page.getByLabel("Mensagem para o assistente").fill(question)
+    await page.getByRole("button", { name: "Enviar" }).click()
+
+    await expect(page.getByText("Você gastou R$ 820 com mercado.")).toBeVisible()
+    await expect(page.getByText(question)).toHaveCount(1)
+
+    // O iPhone descartou o app: reabre na mesma conversa; muito depois, em uma nova.
+    await page.reload()
+    await expect(page.getByText("Você gastou R$ 820 com mercado.")).toBeVisible()
+    await page.addInitScript(() => {
+      for (const key of Object.keys(localStorage).filter((k) => k.startsWith("dominio:assistant-last:"))) {
+        localStorage.setItem(key, JSON.stringify({ id: "conv-queda", at: 0 }))
+      }
+    })
+    await page.reload()
+    await expect(page.getByText("Conversa nova")).toBeVisible()
+    await expect(page.getByText("Você gastou R$ 820 com mercado.")).toHaveCount(0)
+    await expect(page.getByText(/Failed to fetch|Load failed|A resposta não chegou/)).toHaveCount(0)
+  })
+
+  test("teclado do celular: o campo fica colado no teclado e não dá zoom", async ({ page, request }) => {
+    const account = await createAccount(request)
+    seedConnection(account.id)
+    await login(page, account)
+    await page.goto("/assistant")
+    const field = page.getByLabel("Mensagem para o assistente")
+    await field.click()
+    // Com menos de 16px o iOS dá zoom ao focar.
+    expect(await field.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16)
+
+    // Teclado do iOS: a janela continua igual, só a área visível encolhe.
+    const setVisibleHeight = (height: number) =>
+      page.evaluate((h) => {
+        Object.defineProperty(window.visualViewport!, "height", { configurable: true, get: () => h })
+        window.visualViewport!.dispatchEvent(new Event("resize"))
+      }, height)
+    const formBottom = () => page.locator("form", { has: field }).evaluate((el) => el.getBoundingClientRect().bottom)
+    const before = await formBottom()
+
+    await setVisibleHeight(500)
+    await expect.poll(formBottom).toBeLessThanOrEqual(500)
+    expect(await formBottom()).toBeGreaterThan(440)
+    await expect(field).toBeFocused()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+
+    await setVisibleHeight(844)
+    await expect.poll(formBottom).toBeCloseTo(before, 0)
+  })
 })
 
 test.describe("Conectar outras IAs (MCP)", () => {

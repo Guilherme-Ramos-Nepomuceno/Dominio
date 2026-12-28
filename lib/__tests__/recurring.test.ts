@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { installmentProgress, monthlyEquivalent, recurringSummary } from "../recurring.ts"
+import { futureOccurrences, installmentProgress, monthlyEquivalent, recurringSummary } from "../recurring.ts"
 
 test("monthlyEquivalent: converte cada frequência para o mês", () => {
   assert.equal(monthlyEquivalent(100, "monthly"), 100)
@@ -8,6 +8,21 @@ test("monthlyEquivalent: converte cada frequência para o mês", () => {
   assert.equal(Math.round(monthlyEquivalent(10, "weekly") * 100) / 100, 43.33)
   assert.equal(monthlyEquivalent(50, undefined), 50)
   assert.equal(monthlyEquivalent(50, "estranha"), 50)
+})
+
+test("futureOccurrences: ocorrência que já venceu nasce pendente, não paga", () => {
+  const occurrences = futureOccurrences(new Date(2020, 0, 8, 12), "monthly")
+  assert.equal(occurrences.length, 12)
+  assert.ok(occurrences.every((o) => o.status === "pending"))
+  assert.deepEqual(occurrences[0].date, new Date(2020, 1, 8))
+  assert.deepEqual(occurrences[11].date, new Date(2021, 0, 8))
+})
+
+test("futureOccurrences: respeita a frequência", () => {
+  const first = (frequency: string) => futureOccurrences(new Date(2026, 0, 8), frequency)[0].date
+  assert.deepEqual(first("daily"), new Date(2026, 0, 9))
+  assert.deepEqual(first("weekly"), new Date(2026, 0, 15))
+  assert.deepEqual(first("yearly"), new Date(2027, 0, 8))
 })
 
 test("installmentProgress: parcela atual, quantas faltam e quanto resta", () => {

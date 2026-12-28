@@ -59,6 +59,8 @@ export interface Conversation extends ConversationSummary {
   transcript: TranscriptItem[]
   actions: AssistantAction[]
   canContinue: boolean
+  // Pergunta que o servidor ainda está respondendo (null = nada em andamento).
+  pendingMessage?: string | null
 }
 
 export type StreamEvent =
@@ -153,6 +155,39 @@ export function stopNotice(stop: TurnStop | null | undefined): string | null {
     default:
       return null
   }
+}
+
+// --- Conversa que continua aberta ---------------------------------------------
+
+// O iPhone descarta o app com a tela apagada. Voltando em até meia hora, a tela
+// reabre a mesma conversa; depois disso, começa uma nova.
+export const RESUME_WINDOW_MS = 30 * 60 * 1000
+
+export function conversationToResume(stored: string | null, now: number): string | null {
+  if (!stored) return null
+  try {
+    const { id, at } = JSON.parse(stored) as { id?: unknown; at?: unknown }
+    return typeof id === "string" && typeof at === "number" && now - at <= RESUME_WINDOW_MS ? id : null
+  } catch {
+    return null
+  }
+}
+
+// --- Resposta que continua sem a tela -----------------------------------------
+
+// O iPhone derruba a conexão quando a tela apaga ou o app sai da frente, mas o
+// servidor termina a resposta e grava. Ao voltar, a tela pergunta como ficou:
+//   waiting = ainda respondendo; ready = gravada; lost = não vai chegar.
+// `known` é quantas mensagens a tela já tinha antes desta pergunta. Pode estar
+// atrasado, então mensagem nova só vale se for a resposta de `question`.
+export function recoveryState(
+  conversation: Pick<Conversation, "transcript" | "pendingMessage">,
+  known: number,
+  question: string,
+): "waiting" | "ready" | "lost" {
+  if (conversation.pendingMessage) return "waiting"
+  const asked = conversation.transcript.slice(known).findLast((item) => item.role === "user")
+  return asked?.text.trim() === question.trim() ? "ready" : "lost"
 }
 
 // --- Ações -----------------------------------------------------------------
