@@ -32,7 +32,7 @@ const fontDisplay = Bricolage_Grotesque({
 
 // Endereço público do app: base das URLs absolutas da prévia do link (Open
 // Graph). Com domínio próprio, defina NEXT_PUBLIC_SITE_URL.
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://dominio-fawn.vercel.app"
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://destinne.vercel.app"
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
