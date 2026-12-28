@@ -1,6 +1,7 @@
 # ADR-038: Entrada no Domínio: página pública, demo, aceite e primeiro uso guiado
 
 - **Data**: 2026-12-06
+- **Revisado**: 2026-12-28
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: produto, onboarding, demo, ui
@@ -38,8 +39,9 @@ O Domínio vai ser divulgado no LinkedIn, e quem chega tem perfis diferentes: qu
 | --- | --- |
 | Visitante sem conta | `/`, a página pública: sai pronta do servidor, sem JavaScript, e tem prévia Open Graph. Mostra "Ver demo", "Criar conta grátis" e o selo "Gratuito durante o beta". |
 | Quem já entrou neste navegador e saiu | `/` leva ao login. A marca fica no navegador: é gravada no login, no cadastro e no logout, o demo não conta, e excluir a conta apaga a marca. |
-| Quem está logado e abre `/` | A página pública, com "Abrir o app". |
-| PWA instalado | `/inicio` (`start_url`). Nunca vê a página pública. |
+| Quem está logado e abre `/` | `/inicio`, sem a página pública piscar antes. |
+| Quem está no demo e abre `/` | A página pública, com "Abrir o app". |
+| PWA instalado | `/inicio` (`start_url`). O instalado antes da página pública ainda abre em `/`, e cai na regra de quem está logado. |
 
 O topo da página usa a assinatura da marca ([ADR-030](030-identidade-da-marca.md)).
 
@@ -72,7 +74,7 @@ Para quem chega sem banco conectado, a tela do banco segue o [ADR-025](../../../
 ## Confirmação
 
 - **E2E**: `e2e/landing.spec.ts`, `e2e/demo.spec.ts` e `e2e/auth.spec.ts`.
-- **Regras puras no front**: `lib/__tests__/legal.test.ts`, `unlocks.test.ts` e `samples.test.ts`.
+- **Regras puras no front**: `lib/__tests__/legal.test.ts`, `entry.test.ts`, `unlocks.test.ts` e `samples.test.ts`.
 - **Na API**: `demo.int.spec.ts`, com a montagem do demo testada em datas de borda.
 
 ## Consequências

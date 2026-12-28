@@ -31,13 +31,22 @@ test.describe("Página pública", () => {
     await expect(page.getByRole("heading", { name: "Crie sua conta" })).toBeVisible()
   })
 
-  test("quem já entrou vê Abrir o app, e o PWA instalado abre direto no app", async ({ page, request }) => {
-    const account = await createAccount(request)
-    await login(page, account)
+  test("quem está no demo continua vendo a página pública", async ({ page }) => {
+    await page.goto("/")
+    await page.getByRole("button", { name: "Ver demo" }).first().click()
+    await page.waitForURL(/\/inicio$/)
 
     await page.goto("/")
     await expect(page.getByRole("heading", { name: "Seu mês no azul." })).toBeVisible()
     await expect(page.getByRole("link", { name: "Abrir o app" }).first()).toHaveAttribute("href", "/inicio")
+  })
+
+  test("logado que abre a raiz vai direto para o app, e o PWA instalado também", async ({ page, request }) => {
+    const account = await createAccount(request)
+    await login(page, account)
+
+    await page.goto("/")
+    await page.waitForURL(/\/inicio$/)
 
     const manifest = await (await request.get("/manifest.webmanifest")).json()
     expect(manifest.start_url).toBe("/inicio")

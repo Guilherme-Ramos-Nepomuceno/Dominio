@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { BrandWordmark } from "@/components/brand/brand"
 import { HeaderAction, HeroActions } from "@/components/landing/landing-actions"
+import { RootEntryScript } from "@/components/landing/root-entry-script"
 import { BRAND_NAME, BRAND_SIGNATURE } from "@/lib/brand"
 import { CONTACT_EMAIL } from "@/lib/legal"
 import homeShot from "@/public/landing/home.jpg"
@@ -79,6 +80,7 @@ function Phone({ src, alt, priority = false }: { src: typeof homeShot; alt: stri
 export default function LandingPage() {
     return (
         <div className="min-h-screen bg-background">
+            <RootEntryScript />
             <header className="mx-auto flex max-w-5xl items-center justify-between px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-4 sm:px-6">
                 <Link href="/" aria-label={`${BRAND_NAME}, página inicial`}>
                     <BrandWordmark className="text-2xl" />
