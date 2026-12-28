@@ -29,7 +29,7 @@ function combineInvoices(results: UseQueryResult<Invoice>[]): Record<string, Inv
 }
 
 export function useInvoicesViewModel() {
-    const { selectedMonth, setSelectedMonth } = useSelectedMonth()
+    const { selectedMonth, setSelectedMonth, currentMonth } = useSelectedMonth()
     const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
     const [partialAmount, setPartialAmount] = useState("")
     const [isPaying, setIsPaying] = useState(false)
@@ -68,16 +68,20 @@ export function useInvoicesViewModel() {
     // escolhido vale pro app todo, então ao sair volta o que estava — a não
     // ser que a pessoa tenha trocado o mês aqui de propósito.
     const monthRef = useRef(selectedMonth)
+    // Se o mês virou com a tela aberta, o que estava antes já venceu.
+    const currentMonthRef = useRef(currentMonth)
     useLayoutEffect(() => {
         monthRef.current = selectedMonth
+        currentMonthRef.current = currentMonth
     })
     useEffect(() => {
         const month = new URLSearchParams(window.location.search).get("month")
         if (!month || !/^\d{4}-\d{2}$/.test(month) || month === monthRef.current) return
         const previous = monthRef.current
+        const openedIn = currentMonthRef.current
         setSelectedMonth(month)
         return () => {
-            if (monthRef.current === month) setSelectedMonth(previous)
+            if (monthRef.current === month && currentMonthRef.current === openedIn) setSelectedMonth(previous)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
@@ -86,7 +90,7 @@ export function useInvoicesViewModel() {
     // mostrado: em novembro, um cartão que fecha dia 1 já está na fatura de
     // dezembro. Vale só nesta tela — ao sair volta o mês que estava, a não ser
     // que a pessoa tenha trocado o mês aqui de propósito.
-    const appliedOpenMonth = useRef<{ month: string; previous: string } | null>(null)
+    const appliedOpenMonth = useRef<{ month: string; previous: string; openedIn: string } | null>(null)
     const openMonthHandled = useRef(false)
     useEffect(() => {
         if (openMonthHandled.current || cards.length === 0 || selectedCardId === null) return
@@ -95,13 +99,15 @@ export function useInvoicesViewModel() {
         const card = cards.find((c) => c.id === selectedCardId)
         const month = card?.openInvoice ? openInvoiceMonthKey(card.openInvoice) : null
         if (!month || month === monthRef.current) return
-        appliedOpenMonth.current = { month, previous: monthRef.current }
+        appliedOpenMonth.current = { month, previous: monthRef.current, openedIn: currentMonthRef.current }
         setSelectedMonth(month)
     }, [cards, selectedCardId, setSelectedMonth])
     useEffect(
         () => () => {
             const applied = appliedOpenMonth.current
-            if (applied && monthRef.current === applied.month) setSelectedMonth(applied.previous)
+            if (applied && monthRef.current === applied.month && currentMonthRef.current === applied.openedIn) {
+                setSelectedMonth(applied.previous)
+            }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [],
