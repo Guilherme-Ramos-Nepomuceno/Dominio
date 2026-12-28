@@ -155,7 +155,7 @@ export function DesktopNav({ collapsed, onToggleCollapsed, onQuickAdd, quickAddL
       {/* Marca + recolher */}
       <div className={cn("flex items-center h-16 shrink-0", collapsed ? "justify-center" : "justify-between pl-5 pr-3")}>
         {!collapsed && (
-          <Link href="/inicio" aria-label="Domínio, ir para o início" className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+          <Link href="/inicio" aria-label="Destinne, ir para o início" className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
             <BrandWordmark className="text-xl" />
           </Link>
         )}

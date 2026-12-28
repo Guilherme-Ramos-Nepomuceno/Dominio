@@ -5,12 +5,12 @@
 // - conquista: plano confirmado e mês fechado no azul — só quando é verdade.
 // Nenhuma tela mostra duas frases.
 
-export const BRAND_NAME = "Domínio"
+export const BRAND_NAME = "Destinne"
 export const BRAND_SIGNATURE = "Seu mês no azul."
-export const BRAND_EXPLANATION = "Ter domínio não é cortar tudo. É saber quanto dá pra gastar hoje."
+export const BRAND_EXPLANATION = "Dar destino ao dinheiro não é cortar tudo. É saber quanto dá pra gastar hoje."
 /** @public A API repete esta frase na notificação do começo do mês (ADR-030); aqui fica a fonte do texto. */
-export const BRAND_CALL = "Domine o mês. Fique no azul."
-export const BRAND_ACHIEVEMENT = "Seu mês, seu domínio."
+export const BRAND_CALL = "Dê destino ao mês. Fique no azul."
+export const BRAND_ACHIEVEMENT = "Seu mês, seu destino."
 
 // Versão dos ícones na URL (?v=). Navegador e sistema guardam o ícone pelo
 // endereço: sem mudar o endereço, quem salvou o app antes continuava vendo o

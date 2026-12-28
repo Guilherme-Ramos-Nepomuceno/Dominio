@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-A numeração é única entre o front (Dominio) e a API (dominio-api), em ordem cronológica. Cada ADR fica no repositório em que a decisão tem mais impacto.
+A numeração é única entre o front (destinne) e a API (destinne-api), em ordem cronológica. Cada ADR fica no repositório em que a decisão tem mais impacto.
 
 Os ADRs dizem **como o projeto é hoje**: as decisões e as regras de negócio que quem for mexer no código deve seguir. Não são um histórico; o histórico fica no git.
 
@@ -26,43 +26,43 @@ Os ADRs dizem **como o projeto é hoje**: as decisões e as regras de negócio q
 
 | ADR | Decisão | Repositório |
 |-----|---------|-------------|
-| [001](001-de-registro-para-planejamento.md) | De registro para planejamento: a torre do mês | Dominio |
-| [002](../../../dominio-api/docs/adr/002-desejos-do-mes.md) | Desejos do mês | dominio-api |
-| [003](../../../dominio-api/docs/adr/003-limite-semanal-dinamico.md) | Limite semanal dinâmico | dominio-api |
-| [004](../../../dominio-api/docs/adr/004-inicio-do-mes-configuravel.md) | Início do mês configurável | dominio-api |
-| [005](../../../dominio-api/docs/adr/005-categoria-opcional-e-caixa-a-classificar.md) | Categoria opcional e caixa A classificar | dominio-api |
-| [006](../../../dominio-api/docs/adr/006-categorizacao-em-servico-unico.md) | Categorização em serviço único (5 fontes) | dominio-api |
-| [007](../../../dominio-api/docs/adr/007-sincronizacao-automatica-da-pluggy.md) | Sincronização automática da Pluggy | dominio-api |
-| [008](../../../dominio-api/docs/adr/008-rituais-pwa-e-web-push.md) | Rituais, PWA e web push | dominio-api |
-| [009](../../../dominio-api/docs/adr/009-eventos-de-produto-e-admin.md) | Eventos de produto e tela de admin | dominio-api |
-| [010](010-vitorias-e-sequencia-no-azul.md) | Vitórias e sequência no azul | Dominio |
-| [011](../../../dominio-api/docs/adr/011-endurecimento-de-seguranca-da-api.md) | Endurecimento de segurança da API | dominio-api |
-| [012](012-hospedagem-e-ordem-de-publicacao.md) | Hospedagem e ordem de publicação | Dominio |
-| [013](013-pagina-corrida-sem-cartoes.md) | Página corrida sem cartões, cor só com significado | Dominio |
-| [014](014-navegacao-flutuante-e-voltar.md) | Menu inferior flutuante e Voltar com trilha | Dominio |
-| [015](015-hierarquia-da-home.md) | Home de hoje para o mês | Dominio |
-| [016](016-componentes-de-formulario-unicos.md) | FormSheet e AppSelect como componentes únicos | Dominio |
-| [017](017-bussola-no-lugar-de-estatisticas.md) | Bússola no lugar de Estatísticas | Dominio |
-| [018](../../../dominio-api/docs/adr/018-sobra-da-semana-configuravel.md) | Sobra ou excesso da semana configurável | dominio-api |
-| [019](../../../dominio-api/docs/adr/019-divisao-das-contas-do-casal.md) | Divisão das contas fixas do casal | dominio-api |
-| [020](../../../dominio-api/docs/adr/020-regras-sugeridas-pelo-historico.md) | Regras de categoria sugeridas pelo histórico | dominio-api |
-| [021](../../../dominio-api/docs/adr/021-despesa-por-meio-de-pagamento.md) | Gasto do mês soma débito e crédito | dominio-api |
-| [022](022-logica-pura-testavel-e-mvvm.md) | Lógica pura testável e MVVM | Dominio |
-| [023](../../../dominio-api/docs/adr/023-backend-como-fonte-dos-dados-padrao.md) | Backend como única fonte dos dados padrão | dominio-api |
-| [024](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md) | Migrations somente aditivas | dominio-api |
-| [025](../../../dominio-api/docs/adr/025-conexao-pluggy-pelo-widget-e-webhook.md) | Conexão da Pluggy pelo widget e aviso por webhook | dominio-api |
-| [026](../../../dominio-api/docs/adr/026-job-de-notificacoes-na-api-e-api-acordada.md) | Job de notificações dentro da API, e API mantida acordada | dominio-api |
-| [027](../../../dominio-api/docs/adr/027-fatura-aberta-e-pendencias-pagas-pelo-banco.md) | Fatura aberta como "a pagar" e pendências pagas pelo banco | dominio-api |
-| [028](../../../dominio-api/docs/adr/028-saude-da-conexao-e-investimentos-da-pluggy.md) | Saúde da conexão, investimentos e webhook completo da Pluggy | dominio-api |
-| [029](../../../dominio-api/docs/adr/029-parcelas-previstas-e-mesma-compra-a-mao.md) | Parcelas previstas na fatura aberta e "é a mesma compra?" no cartão ligado ao banco | dominio-api |
-| [030](030-identidade-da-marca.md) | Identidade da marca: "Seu mês no azul.", Torre em D e azul ultramar | Dominio |
-| [031](031-reservas-alocadas-em-objetivos.md) | Reservas separadas para objetivos | Dominio + dominio-api |
-| [032](032-reserva-por-grupo-sem-cartao.md) | Reserva por grupo (Segurança, Planejado, Futuro), sem cartão obrigatório | Dominio + dominio-api |
-| [033](033-composicao-do-saldo-das-reservas.md) | Composição do saldo das reservas, reserva Guardado e ajuste automático | Dominio + dominio-api |
-| [034](034-cache-das-leituras-com-tanstack-query.md) | Cache das leituras com TanStack Query e invalidação por domínio | Dominio |
-| [035](035-checagem-de-debito-tecnico-no-ci.md) | Checagem de débito técnico em toda mudança: knip, teto do lint e sem TODO | Dominio + dominio-api |
-| [036](036-assistente-com-ia-e-conexao-por-mcp.md) | Assistente com IA (chave da própria pessoa) e tools compartilhadas com o MCP | Dominio + dominio-api |
-| [037](037-fluxo-de-commits-e-prs.md) | Fluxo de commits e PRs conferido no CI | Dominio + dominio-api |
-| [038](038-entrada-demo-e-primeiro-uso.md) | Entrada: página pública, demo, aceite e primeiro uso guiado | Dominio + dominio-api |
-| [039](../../../dominio-api/docs/adr/039-dados-de-quem-usa.md) | Dados de quem usa: exportar, sair do casal, excluir, sessões e retenção | dominio-api + Dominio |
-| [040](040-conexao-de-outras-ias-por-mcp.md) | Conexão de outras IAs por MCP, com OAuth e token pessoal | Dominio + dominio-api |
+| [001](001-de-registro-para-planejamento.md) | De registro para planejamento: a torre do mês | destinne |
+| [002](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/002-desejos-do-mes.md) | Desejos do mês | destinne-api |
+| [003](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/003-limite-semanal-dinamico.md) | Limite semanal dinâmico | destinne-api |
+| [004](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/004-inicio-do-mes-configuravel.md) | Início do mês configurável | destinne-api |
+| [005](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/005-categoria-opcional-e-caixa-a-classificar.md) | Categoria opcional e caixa A classificar | destinne-api |
+| [006](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/006-categorizacao-em-servico-unico.md) | Categorização em serviço único (5 fontes) | destinne-api |
+| [007](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/007-sincronizacao-automatica-da-pluggy.md) | Sincronização automática da Pluggy | destinne-api |
+| [008](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/008-rituais-pwa-e-web-push.md) | Rituais, PWA e web push | destinne-api |
+| [009](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/009-eventos-de-produto-e-admin.md) | Eventos de produto e tela de admin | destinne-api |
+| [010](010-vitorias-e-sequencia-no-azul.md) | Vitórias e sequência no azul | destinne |
+| [011](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/011-endurecimento-de-seguranca-da-api.md) | Endurecimento de segurança da API | destinne-api |
+| [012](012-hospedagem-e-ordem-de-publicacao.md) | Hospedagem e ordem de publicação | destinne |
+| [013](013-pagina-corrida-sem-cartoes.md) | Página corrida sem cartões, cor só com significado | destinne |
+| [014](014-navegacao-flutuante-e-voltar.md) | Menu inferior flutuante e Voltar com trilha | destinne |
+| [015](015-hierarquia-da-home.md) | Home de hoje para o mês | destinne |
+| [016](016-componentes-de-formulario-unicos.md) | FormSheet e AppSelect como componentes únicos | destinne |
+| [017](017-bussola-no-lugar-de-estatisticas.md) | Bússola no lugar de Estatísticas | destinne |
+| [018](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/018-sobra-da-semana-configuravel.md) | Sobra ou excesso da semana configurável | destinne-api |
+| [019](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/019-divisao-das-contas-do-casal.md) | Divisão das contas fixas do casal | destinne-api |
+| [020](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/020-regras-sugeridas-pelo-historico.md) | Regras de categoria sugeridas pelo histórico | destinne-api |
+| [021](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/021-despesa-por-meio-de-pagamento.md) | Gasto do mês soma débito e crédito | destinne-api |
+| [022](022-logica-pura-testavel-e-mvvm.md) | Lógica pura testável e MVVM | destinne |
+| [023](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/023-backend-como-fonte-dos-dados-padrao.md) | Backend como única fonte dos dados padrão | destinne-api |
+| [024](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/024-migrations-somente-aditivas.md) | Migrations somente aditivas | destinne-api |
+| [025](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/025-conexao-pluggy-pelo-widget-e-webhook.md) | Conexão da Pluggy pelo widget e aviso por webhook | destinne-api |
+| [026](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/026-job-de-notificacoes-na-api-e-api-acordada.md) | Job de notificações dentro da API, e API mantida acordada | destinne-api |
+| [027](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/027-fatura-aberta-e-pendencias-pagas-pelo-banco.md) | Fatura aberta como "a pagar" e pendências pagas pelo banco | destinne-api |
+| [028](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/028-saude-da-conexao-e-investimentos-da-pluggy.md) | Saúde da conexão, investimentos e webhook completo da Pluggy | destinne-api |
+| [029](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/029-parcelas-previstas-e-mesma-compra-a-mao.md) | Parcelas previstas na fatura aberta e "é a mesma compra?" no cartão ligado ao banco | destinne-api |
+| [030](030-identidade-da-marca.md) | Identidade da marca: "Seu mês no azul.", Torre em D e azul ultramar | destinne |
+| [031](031-reservas-alocadas-em-objetivos.md) | Reservas separadas para objetivos | destinne + destinne-api |
+| [032](032-reserva-por-grupo-sem-cartao.md) | Reserva por grupo (Segurança, Planejado, Futuro), sem cartão obrigatório | destinne + destinne-api |
+| [033](033-composicao-do-saldo-das-reservas.md) | Composição do saldo das reservas, reserva Guardado e ajuste automático | destinne + destinne-api |
+| [034](034-cache-das-leituras-com-tanstack-query.md) | Cache das leituras com TanStack Query e invalidação por domínio | destinne |
+| [035](035-checagem-de-debito-tecnico-no-ci.md) | Checagem de débito técnico em toda mudança: knip, teto do lint e sem TODO | destinne + destinne-api |
+| [036](036-assistente-com-ia-e-conexao-por-mcp.md) | Assistente com IA (chave da própria pessoa) e tools compartilhadas com o MCP | destinne + destinne-api |
+| [037](037-fluxo-de-commits-e-prs.md) | Fluxo de commits e PRs conferido no CI | destinne + destinne-api |
+| [038](038-entrada-demo-e-primeiro-uso.md) | Entrada: página pública, demo, aceite e primeiro uso guiado | destinne + destinne-api |
+| [039](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/039-dados-de-quem-usa.md) | Dados de quem usa: exportar, sair do casal, excluir, sessões e retenção | destinne-api + destinne |
+| [040](040-conexao-de-outras-ias-por-mcp.md) | Conexão de outras IAs por MCP, com OAuth e token pessoal | destinne + destinne-api |

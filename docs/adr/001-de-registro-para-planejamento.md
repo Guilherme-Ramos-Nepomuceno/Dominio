@@ -1,4 +1,4 @@
-# ADR-001: Domínio passa de app de registro para app de planejamento (a torre do mês)
+# ADR-001: Destinne passa de app de registro para app de planejamento (a torre do mês)
 
 - **Data**: 2026-10-30
 - **Status**: Aceito
@@ -48,4 +48,4 @@ O `MonthPlan` tem status (rascunho → confirmado → encerrado) e guarda o plan
 
 ## Links
 
-- [ADR-002](../../../dominio-api/docs/adr/002-desejos-do-mes.md), [ADR-003](../../../dominio-api/docs/adr/003-limite-semanal-dinamico.md), [ADR-004](../../../dominio-api/docs/adr/004-inicio-do-mes-configuravel.md)
+- [ADR-002](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/002-desejos-do-mes.md), [ADR-003](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/003-limite-semanal-dinamico.md), [ADR-004](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/004-inicio-do-mes-configuravel.md)

@@ -1,4 +1,4 @@
-// Camada de dados do app: sempre busca/grava no backend (dominio-api).
+// Camada de dados do app: sempre busca/grava no backend (destinne-api).
 // Não há mais persistência local — os dados vivem só no servidor.
 
 import type {
@@ -462,7 +462,7 @@ export interface PluggyAccountMapping {
   paymentMethod?: PaymentMethod
 }
 
-// Saúde da conexão com o banco (ver dominio-api utils/pluggy-item-health.ts).
+// Saúde da conexão com o banco (ver destinne-api utils/pluggy-item-health.ts).
 // OK: tudo certo · ATTENTION: o banco não atualiza há dias · RECONNECT: a
 // pessoa precisa autorizar de novo · DELETED: removido no MeuPluggy ·
 // UNKNOWN: ainda não conferido.
@@ -1038,7 +1038,7 @@ function mapGoalFromApi(g: any): Goal {
     id: g.id,
     name: g.name,
     targetAmount: Number(g.targetAmount),
-    // A API já soma as reservas alocadas (ver dominio-api goal.service.ts).
+    // A API já soma as reservas alocadas (ver destinne-api goal.service.ts).
     currentAmount: Number(g.currentAmount ?? 0),
     color: colorForId(g.id),
     icon: g.icon ?? undefined,

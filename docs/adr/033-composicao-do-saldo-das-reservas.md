@@ -5,7 +5,7 @@
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: reservas, investimentos, pluggy, modelo
-- **Repositórios**: Dominio (telas e lib) e dominio-api (modelo, regra e migração)
+- **Repositórios**: destinne (telas e lib) e destinne-api (modelo, regra e migração)
 
 ## Contexto e problema
 
@@ -75,4 +75,4 @@ Roda depois de cada sync de investimentos e ao listar investimentos. É idempote
 ## Links
 
 - [ADR-031](031-reservas-alocadas-em-objetivos.md), [ADR-032](032-reserva-por-grupo-sem-cartao.md)
-- [ADR-024](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md), [ADR-028](../../../dominio-api/docs/adr/028-saude-da-conexao-e-investimentos-da-pluggy.md)
+- [ADR-024](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/024-migrations-somente-aditivas.md), [ADR-028](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/028-saude-da-conexao-e-investimentos-da-pluggy.md)

@@ -1,11 +1,10 @@
-import path from "node:path"
 import { defineConfig, devices } from "@playwright/test"
+import { API_DIR } from "./scripts/api-dir.mjs"
 
 // E2E contra a pilha completa e local: banco de teste (Postgres em container,
 // porta 5434) + API de teste (porta 3334) + front em build de produção
-// (porta 3100). A API vem do repositório irmão `../dominio-api`, ou de
-// DOMINIO_API_DIR (o CI usa isso para apontar para o checkout da API).
-const API_DIR = process.env.DOMINIO_API_DIR ?? path.resolve(process.cwd(), "../dominio-api")
+// (porta 3100). A API vem do repositório irmão `../destinne-api`, ou de
+// DESTINNE_API_DIR (o CI usa isso para apontar para o checkout da API).
 const API_URL = "http://localhost:3334"
 const WEB_URL = "http://localhost:3100"
 const CI = !!process.env.CI

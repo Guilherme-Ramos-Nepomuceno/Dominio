@@ -1,15 +1,15 @@
-# ADR-038: Entrada no Domínio: página pública, demo, aceite e primeiro uso guiado
+# ADR-038: Entrada no Destinne: página pública, demo, aceite e primeiro uso guiado
 
 - **Data**: 2026-12-06
 - **Revisado**: 2026-12-28
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: produto, onboarding, demo, ui
-- **Repositórios**: Dominio + dominio-api
+- **Repositórios**: destinne + destinne-api
 
 ## Contexto e problema
 
-O Domínio vai ser divulgado no LinkedIn, e quem chega tem perfis diferentes: quem só quer ver (recrutador, dev), quem vai criar conta, quem já usa e volta, e a conta nova, sem dados. Antes, `/` era a home do app, ver o produto exigia lançar as próprias finanças, a conta nova via telas vazias, o onboarding ficava em telas separadas que a pessoa pulava, e o cadastro não pedia aceite de termos.
+O Destinne vai ser divulgado no LinkedIn, e quem chega tem perfis diferentes: quem só quer ver (recrutador, dev), quem vai criar conta, quem já usa e volta, e a conta nova, sem dados. Antes, `/` era a home do app, ver o produto exigia lançar as próprias finanças, a conta nova via telas vazias, o onboarding ficava em telas separadas que a pessoa pulava, e o cadastro não pedia aceite de termos.
 
 ## Fatores de decisão
 
@@ -48,7 +48,7 @@ O topo da página usa a assinatura da marca ([ADR-030](030-identidade-da-marca.m
 ### Demo
 
 - **Conta própria.** Cada visitante ganha uma conta (`POST /auth/demo`) com o casal fictício Ana e Bruno. Os dados de três meses são montados a partir de hoje (`buildDemoData(today)`, determinística).
-- **Vida útil.** A conta some em 24 h: o token vale 24 h, e a faxina do job ([ADR-039](../../../dominio-api/docs/adr/039-dados-de-quem-usa.md)) apaga a conta, o casal e a família fictícios.
+- **Vida útil.** A conta some em 24 h: o token vale 24 h, e a faxina do job ([ADR-039](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/039-dados-de-quem-usa.md)) apaga a conta, o casal e a família fictícios.
 - **Bloqueios na API** (`noDemo`), não só no front: escritas no banco (Pluggy), push, importação, convite, casal, sair do casal, troca de e-mail e senha, e o assistente ([ADR-036](036-assistente-com-ia-e-conexao-por-mcp.md)). As leituras continuam abertas.
 - **Faixa em todas as telas**, com "Criar minha conta". Os dados do demo não migram para a conta nova.
 - **Métricas.** A conta demo não grava evento, e o admin ignora `isDemo`. A conversão (`demo_converted`) é gravada pela conta nova.
@@ -69,7 +69,7 @@ O topo da página usa a assinatura da marca ([ADR-030](030-identidade-da-marca.m
 - **Partes que dependem de dados** ficam bloqueadas e mostram o que falta ("1 de 3 dias com gasto"). Desbloqueiam com uma animação, uma vez só, e o que já foi liberado não volta a bloquear (`lib/unlocks.ts`).
 - **Seção sem dado** mostra um exemplo apagado, com o selo "Exemplo" e o atalho para registrar (`lib/samples.ts`).
 
-Para quem chega sem banco conectado, a tela do banco segue o [ADR-025](../../../dominio-api/docs/adr/025-conexao-pluggy-pelo-widget-e-webhook.md).
+Para quem chega sem banco conectado, a tela do banco segue o [ADR-025](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/025-conexao-pluggy-pelo-widget-e-webhook.md).
 
 ## Confirmação
 
@@ -95,4 +95,4 @@ Para quem chega sem banco conectado, a tela do banco segue o [ADR-025](../../../
 ## Links
 
 - [ADR-030](030-identidade-da-marca.md), [ADR-036](036-assistente-com-ia-e-conexao-por-mcp.md)
-- [ADR-009 (dominio-api)](../../../dominio-api/docs/adr/009-eventos-de-produto-e-admin.md), [ADR-025 (dominio-api)](../../../dominio-api/docs/adr/025-conexao-pluggy-pelo-widget-e-webhook.md), [ADR-039 (dominio-api)](../../../dominio-api/docs/adr/039-dados-de-quem-usa.md)
+- [ADR-009 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/009-eventos-de-produto-e-admin.md), [ADR-025 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/025-conexao-pluggy-pelo-widget-e-webhook.md), [ADR-039 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/039-dados-de-quem-usa.md)

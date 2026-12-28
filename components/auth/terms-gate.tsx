@@ -56,7 +56,7 @@ export function TermsGate({ children }: { children: React.ReactNode }) {
                 <h1 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">Antes de continuar</h1>
                 <div className="mt-3 space-y-2 text-sm text-muted-foreground">
                     <p>
-                        Publicamos os Termos de uso e a Política de privacidade do Domínio. Eles dizem quais dados o app guarda, para
+                        Publicamos os Termos de uso e a Política de privacidade do Destinne. Eles dizem quais dados o app guarda, para
                         quê, com quem e o que você pode fazer com eles (baixar, corrigir, excluir).
                     </p>
                     <p>Para seguir usando o app, leia e aceite os dois.</p>

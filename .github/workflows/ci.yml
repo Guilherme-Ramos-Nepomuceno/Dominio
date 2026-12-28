@@ -59,19 +59,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      API_REPO: Guilherme-Ramos-Nepomuceno/dominio-api
-      # Chave de deploy só de leitura do dominio-api (Settings → Deploy keys
+      API_REPO: Guilherme-Ramos-Nepomuceno/destinne-api
+      # Chave de deploy só de leitura do destinne-api (Settings → Deploy keys
       # lá; a privada fica no secret API_DEPLOY_KEY daqui).
       API_DEPLOY_KEY: ${{ secrets.API_DEPLOY_KEY }}
     defaults:
       run:
-        working-directory: Dominio
+        working-directory: destinne
     steps:
-      # Mesma organização de pastas da máquina local: Dominio/ e dominio-api/
-      # lado a lado, então o playwright.config.ts acha a API em ../dominio-api.
+      # Mesma organização de pastas da máquina local: destinne/ e destinne-api/
+      # lado a lado, então o playwright.config.ts acha a API em ../destinne-api.
       - uses: actions/checkout@v4
         with:
-          path: Dominio
+          path: destinne
 
       - name: Escolhe a branch da API (a de mesmo nome, senão a main)
         id: api-ref
@@ -98,19 +98,19 @@ jobs:
           repository: ${{ env.API_REPO }}
           ref: ${{ steps.api-ref.outputs.ref }}
           ssh-key: ${{ secrets.API_DEPLOY_KEY }}
-          path: dominio-api
+          path: destinne-api
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: |
-            Dominio/package-lock.json
-            dominio-api/package-lock.json
+            destinne/package-lock.json
+            destinne-api/package-lock.json
 
       - run: npm ci
       - name: Dependências da API
-        working-directory: dominio-api
+        working-directory: destinne-api
         run: |
           npm ci
           npx prisma generate
@@ -125,6 +125,6 @@ jobs:
         with:
           name: playwright-report
           path: |
-            Dominio/playwright-report
-            Dominio/test-results
+            destinne/playwright-report
+            destinne/test-results
           retention-days: 7

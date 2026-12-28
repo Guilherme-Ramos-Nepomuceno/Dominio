@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   // PWA no iPhone: abre em tela cheia quando adicionado à tela inicial.
   appleWebApp: {
     capable: true,
-    title: "Domínio",
+    title: "Destinne",
     statusBarStyle: "black-translucent",
   },
 }

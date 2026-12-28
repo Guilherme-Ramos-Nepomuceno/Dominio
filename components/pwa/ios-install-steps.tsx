@@ -1,8 +1,8 @@
 import { Export, PlusSquare, DeviceMobile } from "@phosphor-icons/react"
 
-// Passo a passo para instalar o Domínio na tela inicial do iPhone — sem isso o
+// Passo a passo para instalar o Destinne na tela inicial do iPhone — sem isso o
 // iOS não entrega notificações push (iOS 16.4 ou mais novo).
-export function IosInstallSteps({ lastStep = "Abra o Domínio pelo ícone e volte aqui para ativar." }: { lastStep?: string }) {
+export function IosInstallSteps({ lastStep = "Abra o Destinne pelo ícone e volte aqui para ativar." }: { lastStep?: string }) {
   return (
     <ol className="space-y-2 text-sm">
       <li className="flex items-center gap-2">

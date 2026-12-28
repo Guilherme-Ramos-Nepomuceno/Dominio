@@ -5,7 +5,7 @@
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: front, API, qualidade, CI, manutenção
-- **Repositórios**: Dominio + dominio-api
+- **Repositórios**: destinne + destinne-api
 
 ## Contexto e problema
 

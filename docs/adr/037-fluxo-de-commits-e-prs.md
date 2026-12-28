@@ -5,11 +5,11 @@
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: qualidade, git, CI, processo
-- **Repositórios**: Dominio + dominio-api
+- **Repositórios**: destinne + destinne-api
 
 ## Contexto e problema
 
-A revisão dos 60 últimos commits do Dominio (06/12/2026) achou mensagens boas, que explicam o porquê, mas um histórico difícil de revisar e de reverter:
+A revisão dos 60 últimos commits do destinne (06/12/2026) achou mensagens boas, que explicam o porquê, mas um histórico difícil de revisar e de reverter:
 
 - **commits grandes demais**: f955a05 (73 arquivos, quatro assuntos), 189045d (61 arquivos, nove assuntos e uma correção dentro de um `feat`);
 - **sequências de ajuste** no mesmo lugar: cinco commits no cabeçalho do celular em 18/11, três de CI seguidos em 29/11;

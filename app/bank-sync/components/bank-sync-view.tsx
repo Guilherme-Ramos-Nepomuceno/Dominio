@@ -776,7 +776,7 @@ export function BankSyncView() {
         </div>
       ) : !connected ? (
         // Ainda sem banco (PRD-002, 5.10): primeiro o que vem aí (conexão direta
-        // pelo Domínio), depois o caminho que já funciona hoje (credencial própria).
+        // pelo Destinne), depois o caminho que já funciona hoje (credencial própria).
         <div className="max-w-2xl mx-auto space-y-10 pb-10">
           <section aria-labelledby="sync-direct-title" className="space-y-3">
             <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">Em breve</span>
@@ -784,7 +784,7 @@ export function BankSyncView() {
               Conexão direta com o seu banco
             </h2>
             <p className="text-sm text-muted-foreground">
-              Estamos preparando a conexão pelo próprio Domínio: você escolhe o banco, entra com a sua senha no ambiente do banco e
+              Estamos preparando a conexão pelo próprio Destinne: você escolhe o banco, entra com a sua senha no ambiente do banco e
               pronto. Sem criar conta em outro lugar.
             </p>
             <button
@@ -817,7 +817,7 @@ export function BankSyncView() {
                 Já tem conta na Pluggy ou quer criar uma?
               </h2>
               <p className="text-sm text-muted-foreground">
-                Dá para conectar hoje, com a sua própria credencial da Pluggy. Para uso pessoal não custa nada. O Domínio guarda as duas
+                Dá para conectar hoje, com a sua própria credencial da Pluggy. Para uso pessoal não custa nada. O Destinne guarda as duas
                 chaves criptografadas e nunca as mostra de volta.
               </p>
             </div>

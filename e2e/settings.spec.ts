@@ -69,11 +69,11 @@ test("Baixar meus dados entrega um JSON da conta, sem senha nem credencial", asy
     page.waitForEvent("download"),
     page.getByRole("button", { name: /Baixar meus dados/ }).click(),
   ])
-  expect(download.suggestedFilename()).toMatch(/^dominio-dados-\d{4}-\d{2}-\d{2}\.json$/)
+  expect(download.suggestedFilename()).toMatch(/^destinne-dados-\d{4}-\d{2}-\d{2}\.json$/)
 
   const text = readFileSync(await download.path(), "utf8")
   const data = JSON.parse(text)
-  expect(data.formato).toBe("dominio-export")
+  expect(data.formato).toBe("destinne-export")
   expect(data.conta).toMatchObject({ id: account.id, email: account.email })
   expect(Array.isArray(data.categorias)).toBe(true)
   expect(text).not.toMatch(/passwordHash|Ciphertext|p256dh/)

@@ -1,4 +1,4 @@
-// Chamadas do assistente com IA (ver dominio-api: /assistant/*).
+// Chamadas do assistente com IA (ver destinne-api: /assistant/*).
 
 import { API_URL, ApiError, authHeaders, fetchApi } from "./api"
 import {

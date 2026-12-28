@@ -1,7 +1,7 @@
 // Abre o widget Pluggy Connect só com o conector MeuPluggy. No plano gratuito
 // da Pluggy, criar item pela API é bloqueado ("Free subscription can only
 // create items through our Connect Widget") — o widget é o caminho. Ver
-// ADR-025 no dominio-api.
+// ADR-025 no destinne-api.
 //
 // O SDK (~900 KB com o zoid) só é baixado quando a pessoa toca em conectar.
 

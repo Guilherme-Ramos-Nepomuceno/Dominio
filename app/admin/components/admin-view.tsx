@@ -90,7 +90,7 @@ export function AdminView() {
   return (
     <AppLayout wide>
       <div className={PAGE_WIDTH}>
-      <PageHeader back="/settings" title="Admin" subtitle="Como as pessoas estão usando o Domínio" />
+      <PageHeader back="/settings" title="Admin" subtitle="Como as pessoas estão usando o Destinne" />
 
       <div className="pb-20">
         {vm.loadError ? (

@@ -17,7 +17,7 @@ Minha semana e Planejar mês só falavam de limite, de quanto faltava e de estou
 
 ## Decisão
 
-- **Vitórias** puras e determinísticas (`dominio-api/src/utils/wins.ts` e `lib/wins.ts`, com testes). Cada vitória vem de um dado real com limiar explícito. Exemplos:
+- **Vitórias** puras e determinísticas (`destinne-api/src/utils/wins.ts` e `lib/wins.ts`, com testes). Cada vitória vem de um dado real com limiar explícito. Exemplos:
   - semana passada no azul;
   - sequência de semanas;
   - dias dentro do ideal;
@@ -41,4 +41,4 @@ Minha semana e Planejar mês só falavam de limite, de quanto faltava e de estou
 
 ## Links
 
-- [ADR-008 (dominio-api)](../../../dominio-api/docs/adr/008-rituais-pwa-e-web-push.md), [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-015](015-hierarquia-da-home.md)
+- [ADR-008 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/008-rituais-pwa-e-web-push.md), [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-015](015-hierarquia-da-home.md)

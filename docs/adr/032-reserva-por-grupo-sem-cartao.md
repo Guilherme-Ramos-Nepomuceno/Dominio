@@ -5,7 +5,7 @@
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: reservas, objetivos, ui, modelo
-- **Repositórios**: Dominio (telas e lib) e dominio-api (modelo e validação)
+- **Repositórios**: destinne (telas e lib) e destinne-api (modelo e validação)
 
 ## Contexto e problema
 
@@ -45,4 +45,4 @@ Criar uma reserva pedia 6 campos, incluindo um cartão com débito que o backend
 ## Links
 
 - [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-016](016-componentes-de-formulario-unicos.md), [ADR-031](031-reservas-alocadas-em-objetivos.md), [ADR-033](033-composicao-do-saldo-das-reservas.md)
-- [ADR-024](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md)
+- [ADR-024](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/024-migrations-somente-aditivas.md)

@@ -68,7 +68,7 @@ export function AppLayout({ children, showMonthFilter = false, primaryAction, wi
       <div className="md:hidden fixed top-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] bg-background/80 backdrop-blur-md border-b border-border z-40 flex items-center pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] justify-between gap-2">
         {/* Marca à esquerda (leva para a Home); à direita, avisos, mês e conta. */}
         <h1 className="text-lg shrink-0">
-          <Link href="/inicio" aria-label="Domínio, ir para o início" className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+          <Link href="/inicio" aria-label="Destinne, ir para o início" className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
             <BrandWordmark />
           </Link>
         </h1>

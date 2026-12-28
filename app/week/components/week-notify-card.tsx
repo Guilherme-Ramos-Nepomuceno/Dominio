@@ -25,7 +25,7 @@ export function WeekNotifyCard({
         </span>
         <div className="min-w-0">
           <h2 id="week-notify-title" className="text-sm font-semibold text-foreground">
-            {support === "ios-needs-install" ? "Coloque o Domínio na tela inicial" : "Um lembrete no começo da semana"}
+            {support === "ios-needs-install" ? "Coloque o Destinne na tela inicial" : "Um lembrete no começo da semana"}
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground text-pretty">
             {support === "ios-needs-install"
@@ -36,7 +36,7 @@ export function WeekNotifyCard({
       </div>
       {support === "ios-needs-install" && (
         <div className="mt-3 pl-12">
-          <IosInstallSteps lastStep="Abra o Domínio pelo ícone e ative os avisos aqui." />
+          <IosInstallSteps lastStep="Abra o Destinne pelo ícone e ative os avisos aqui." />
         </div>
       )}
       <div className="mt-4 flex justify-end gap-2">

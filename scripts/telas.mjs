@@ -62,10 +62,10 @@ async function demoSession() {
   return session
 }
 
-async function assertDominio() {
+async function assertDestinne() {
   const html = await fetch(WEB).then((r) => r.text()).catch(() => "")
   // Outra app (o Rumo costuma usar 3100/3101) pode estar na porta.
-  if (!html.includes("Domínio")) throw new Error(`${WEB} não parece ser o Domínio. Confira a porta (TELAS_URL).`)
+  if (!html.includes("Destinne")) throw new Error(`${WEB} não parece ser o Destinne. Confira a porta (TELAS_URL).`)
 }
 
 // ---------------------------------------------------------------- captura
@@ -282,7 +282,7 @@ function gitInfo() {
 
 async function capture() {
   fs.mkdirSync(CURRENT, { recursive: true })
-  await assertDominio()
+  await assertDestinne()
   const session = await demoSession()
   const { items, skipped } = buildItems()
   const selected = only ? items.filter((i) => only.some((term) => i.id.includes(term))) : items

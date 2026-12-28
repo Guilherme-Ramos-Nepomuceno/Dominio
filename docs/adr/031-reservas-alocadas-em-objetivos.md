@@ -5,7 +5,7 @@
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: reservas, objetivos, ui
-- **Repositórios**: Dominio (tela e lib) e dominio-api (modelo, regra e migração)
+- **Repositórios**: destinne (tela e lib) e destinne-api (modelo, regra e migração)
 
 ## Contexto e problema
 
@@ -63,4 +63,4 @@ O grupo da reserva está no [ADR-032](032-reserva-por-grupo-sem-cartao.md). O sa
 ## Links
 
 - [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-016](016-componentes-de-formulario-unicos.md), [ADR-022](022-logica-pura-testavel-e-mvvm.md), [ADR-032](032-reserva-por-grupo-sem-cartao.md), [ADR-033](033-composicao-do-saldo-das-reservas.md)
-- [ADR-024](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md)
+- [ADR-024](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/024-migrations-somente-aditivas.md)

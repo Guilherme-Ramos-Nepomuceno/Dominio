@@ -1,6 +1,6 @@
 # Como contribuir: commits, branches e PRs
 
-Regras do [ADR-037](docs/adr/037-fluxo-de-commits-e-prs.md). O motivo de cada uma está lá; aqui fica o como. Valem para o Dominio e o dominio-api, e para quem faz o commit, pessoa ou agente.
+Regras do [ADR-037](docs/adr/037-fluxo-de-commits-e-prs.md). O motivo de cada uma está lá; aqui fica o como. Valem para o destinne e o destinne-api, e para quem faz o commit, pessoa ou agente.
 
 Uma vez por clone, ligue o hook que confere a mensagem ao gravar:
 
@@ -12,7 +12,7 @@ git config rebase.autoSquash true
 ## Branch
 
 - **Um assunto por branch**, com o nome `tipo/assunto`: `feat/assistente-ia`, `fix/cabecalho-celular`, `chore/ci-typegen`. As fatias de um mesmo PRD contam como um assunto.
-- **Mudança que também mexe na API** usa uma branch de mesmo nome no `dominio-api`. O E2E do CI procura essa branch; se ela não existir, usa a `main` da API.
+- **Mudança que também mexe na API** usa uma branch de mesmo nome no `destinne-api`. O E2E do CI procura essa branch; se ela não existir, usa a `main` da API.
 - Apareceu outro assunto no meio do caminho (ferramenta, CI, correção alheia)? Ele vai para outra branch, a partir da `main`.
 - **Branch que só fica verde com outra** (a correção de dependência sem a qual o CI não passa, por exemplo): faça `git merge` da branch de suporte na principal e abra **um PR só** para a `main`, dizendo no corpo o que veio junto. Não abra PR com base em outra branch.
 
@@ -55,7 +55,7 @@ dentro. No desktop o <main> não tem essa margem.
 ### Teste
 
 - Regra nova ou alterada em `lib/` vem **com o teste no mesmo commit**.
-- Se o teste ficou na API (por exemplo, a exclusão da conta), o corpo diz onde: `Teste: dominio-api, <arquivo>.test.ts`.
+- Se o teste ficou na API (por exemplo, a exclusão da conta), o corpo diz onde: `Teste: destinne-api, <arquivo>.test.ts`.
 
 ## Ajustes antes da revisão: fixup
 

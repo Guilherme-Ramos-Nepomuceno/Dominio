@@ -2,12 +2,12 @@ import type { MetadataRoute } from "next"
 import { BRAND_EXPLANATION, brandIconUrl } from "@/lib/brand"
 import { SYSTEM_BAR_COLOR } from "@/lib/theme"
 
-// Manifesto do PWA: permite instalar o Domínio na tela inicial (no iPhone é
+// Manifesto do PWA: permite instalar o Destinne na tela inicial (no iPhone é
 // isso que libera as notificações push, iOS 16.4+).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Domínio",
-    short_name: "Domínio",
+    name: "Destinne",
+    short_name: "Destinne",
     description: BRAND_EXPLANATION,
     lang: "pt-BR",
     // O app instalado abre no app, não na página pública (PRD-002, 5.11).

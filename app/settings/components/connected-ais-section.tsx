@@ -50,7 +50,7 @@ function Snippet({ text, label }: { text: string; label: string }) {
 
 const dateBR = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" })
 
-// Configurações > Conectar outras IAs: o Domínio como servidor MCP dentro do
+// Configurações > Conectar outras IAs: o Destinne como servidor MCP dentro do
 // Claude, ChatGPT, Claude Code, Cursor... Lista os acessos e cria token pessoal.
 export function ConnectedAisSection() {
   const queryClient = useQueryClient()
@@ -105,12 +105,12 @@ export function ConnectedAisSection() {
       <div className="space-y-2 text-sm">
         <p className="flex items-start gap-2 text-muted-foreground">
           <PlugsConnected size={18} weight="duotone" className="mt-0.5 shrink-0 text-foreground" />
-          Use o Domínio de dentro do Claude, do ChatGPT ou de outra IA que aceite conectores (MCP). Ela consulta seus dados e, se você
+          Use o Destinne de dentro do Claude, do ChatGPT ou de outra IA que aceite conectores (MCP). Ela consulta seus dados e, se você
           deixar, registra e classifica lançamentos.
         </p>
         <p className="text-muted-foreground">
           No Claude ou no ChatGPT: adicione um <span className="font-medium text-foreground">conector personalizado</span> com o endereço
-          abaixo. Ele vai abrir o Domínio para você aprovar.
+          abaixo. Ele vai abrir o Destinne para você aprovar.
         </p>
         <Snippet text={data.serverUrl} label="Copiar o endereço do servidor" />
       </div>

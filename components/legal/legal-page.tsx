@@ -62,5 +62,5 @@ export function ContactLine() {
             </p>
         )
     }
-    return <p>O endereço de e-mail para esses pedidos será publicado aqui antes da abertura do Domínio ao público.</p>
+    return <p>O endereço de e-mail para esses pedidos será publicado aqui antes da abertura do Destinne ao público.</p>
 }

@@ -5,7 +5,7 @@
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: assistente, IA, MCP, OAuth, segurança, LGPD
-- **Repositórios**: Dominio + dominio-api
+- **Repositórios**: destinne + destinne-api
 
 ## Contexto e problema
 
@@ -26,7 +26,7 @@ A ideia é a pessoa conversar sobre as finanças dela com a IA que ela já paga 
 
 **Um registro único de tools, servido de dois jeitos: o chat do app (chave da pessoa) e um servidor MCP remoto (para quem usa Claude, ChatGPT, Claude Code, Cursor...).** Sem RAG.
 
-### Tools (`dominio-api/src/assistant/`)
+### Tools (`destinne-api/src/assistant/`)
 
 - Cada tool tem nome, rótulo para a tela, descrição, schema zod e o handler, que chama o service da tela. O mesmo zod valida a entrada e gera o JSON Schema que vai para o provedor.
 - Leitura (resumo do mês, gastos, busca, listas, e uma tool para cada pergunta de tela: plano, semana, faturas, contas pendentes, recorrentes e parcelas, fechamento, regras, detalhe de uma categoria) e escrita (lançar, classificar, criar regra e objetivo), em `src/assistant/tools/`.
@@ -63,12 +63,12 @@ As mesmas tools são servidas por um servidor MCP remoto, para quem usa Claude, 
 ## Consequências
 
 - Pergunta sobre dinheiro é respondida com o mesmo cálculo das telas, e uma regra nova vale nos dois lugares.
-- Quem só tem assinatura usa o Domínio pelo MCP, sem chave. Quem tem chave usa dentro do app.
+- Quem só tem assinatura usa o Destinne pelo MCP, sem chave. Quem tem chave usa dentro do app.
 - Os parâmetros beta do Claude só são conferidos com uma chave válida. Antes de produção, falta um teste com chave real.
 - Duas tabelas de conversa/ação e três de MCP, todas novas (ADR-024: só adiciona).
 
 ## Links
 
-- [ADR-011 (dominio-api)](../../../dominio-api/docs/adr/011-endurecimento-de-seguranca-da-api.md): segurança da API, na mesma linha da chave criptografada e do hash dos tokens.
+- [ADR-011 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/011-endurecimento-de-seguranca-da-api.md): segurança da API, na mesma linha da chave criptografada e do hash dos tokens.
 - [ADR-040](040-conexao-de-outras-ias-por-mcp.md)
-- [ADR-024 (dominio-api)](../../../dominio-api/docs/adr/024-migrations-somente-aditivas.md)
+- [ADR-024 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/024-migrations-somente-aditivas.md)

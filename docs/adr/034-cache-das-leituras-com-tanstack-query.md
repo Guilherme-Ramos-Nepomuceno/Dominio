@@ -5,7 +5,7 @@
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: front, desempenho, dados, cache
-- **Repositórios**: Dominio
+- **Repositórios**: destinne
 
 ## Contexto e problema
 

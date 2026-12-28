@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch"
 import { approveMcpAuthRequest, denyMcpAuthRequest, getMcpAuthRequest, type McpAuthRequest } from "@/lib/mcp-access-api"
 import { redirectTrust } from "@/lib/mcp-consent"
 
-// "Claude quer acessar o seu Domínio": escolhe a conta (a ativa) e se pode
+// "Claude quer acessar o seu Destinne": escolhe a conta (a ativa) e se pode
 // alterar dados. Aprovar devolve a pessoa para o cliente com o código.
 export function ConsentView() {
   const params = useSearchParams()
@@ -62,7 +62,7 @@ export function ConsentView() {
               {error}
             </p>
             <Link href="/inicio" className="text-sm font-medium text-primary hover:underline">
-              Ir para o Domínio
+              Ir para o Destinne
             </Link>
           </div>
         ) : !request ? (
@@ -73,7 +73,7 @@ export function ConsentView() {
           <>
             <section className="space-y-3">
               <PlugsConnected size={32} weight="duotone" className="text-primary" />
-              <h1 className="font-display text-2xl font-semibold tracking-tight">{request.clientName} quer acessar o seu Domínio</h1>
+              <h1 className="font-display text-2xl font-semibold tracking-tight">{request.clientName} quer acessar o seu Destinne</h1>
               <RedirectBox host={request.redirectHost} clientName={request.clientName} />
             </section>
 

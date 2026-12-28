@@ -8,7 +8,7 @@ test.describe("Página pública", () => {
     expect(html).toContain("Seu mês no azul.")
     expect(html).toContain("Ver demo")
     expect(html).toContain("Gratuito durante o beta")
-    expect(html).toMatch(/<meta property="og:title" content="Domínio · Seu mês no azul\."/)
+    expect(html).toMatch(/<meta property="og:title" content="Destinne · Seu mês no azul\."/)
     expect(html).toMatch(/<meta property="og:image" content="https?:\/\/[^"]+\/opengraph-image/)
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>')
 
