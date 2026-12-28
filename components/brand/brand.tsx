@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { BRAND_NAME } from "@/lib/brand"
 import { useApiBusy } from "@/hooks/use-api-busy"
 
-// "Torre em D" (ADR-030): o D de Domínio feito das camadas do plano do mês —
+// "Torre em D" (ADR-030): o D de Destinne feito das camadas do plano do mês —
 // orçamento, grupos e, embaixo, a margem livre (mais clara).
 //
 // Duas formas:
@@ -107,7 +107,7 @@ export function BrandMark({
 // Altura da haste do "d" na Bricolage, medida (0.72em do font-size).
 const ASCENDER_EM = 0.72
 
-// Marca escrita: o D em torre + "domínio" em minúsculas, com o acento do í na
+// Marca escrita: o D em torre + "destinne" em minúsculas, com o pingo do i na
 // cor da marca. Com markHeight = 0.72 o D tem a altura da haste do "d" e apoia na linha
 // de base. Maior (`markHeight`, em em; padrão 1.1), ele fica centrado na altura do "d"
 // (cresce igual para cima e para baixo). Enquanto há chamadas à API em
@@ -138,12 +138,12 @@ export function BrandWordmark({
         />
       )}
       <span aria-hidden>
-        dom
+        dest
         <span className="relative inline-block">
           ı
-          <span className="absolute left-1/2 top-[0.05em] h-[0.24em] w-[0.13em] -translate-x-[20%] rotate-38 origin-bottom rounded-full bg-brand" />
+          <span className="absolute left-1/2 top-[0.31em] size-[0.16em] -translate-x-1/2 rounded-full bg-brand" />
         </span>
-        nio
+        nne
       </span>
       <span className="sr-only">{busy ? `${BRAND_NAME}, carregando` : BRAND_NAME}</span>
     </span>

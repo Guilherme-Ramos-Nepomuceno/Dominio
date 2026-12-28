@@ -127,7 +127,7 @@ function FirstSetup({ vm }: { vm: AssistantViewModel }) {
       <p className="text-xs text-muted-foreground">
         Paga uma assinatura (Claude Pro, ChatGPT Plus) e não tem chave de API? Dá para{" "}
         <Link href="/settings#settings-mcp" className="font-medium text-primary hover:underline">
-          conectar o Domínio dentro do Claude ou do ChatGPT
+          conectar o Destinne dentro do Claude ou do ChatGPT
         </Link>
         .
       </p>

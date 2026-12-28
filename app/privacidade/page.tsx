@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import { ContactLine, LegalList, LegalPage, LegalSection } from "@/components/legal/legal-page"
 
 export const metadata: Metadata = {
-    title: "Política de privacidade · Domínio",
-    description: "Quais dados o Domínio guarda, para quê, com quem e o que você pode fazer com eles.",
+    title: "Política de privacidade · Destinne",
+    description: "Quais dados o Destinne guarda, para quê, com quem e o que você pode fazer com eles.",
 }
 
 // Texto a partir do inventário de dados do PRD-002 (seção 5.1). Mudou o que o
@@ -12,14 +12,14 @@ export default function PrivacidadePage() {
     return (
         <LegalPage title="Política de privacidade">
             <p>
-                O Domínio é um app de planejamento financeiro pessoal e do casal, em fase beta. Esta política explica, sem rodeio,
+                O Destinne é um app de planejamento financeiro pessoal e do casal, em fase beta. Esta política explica, sem rodeio,
                 quais dados o app guarda, para quê, com quem eles são compartilhados e o que você pode fazer com eles, como pede a Lei
                 Geral de Proteção de Dados (Lei 13.709/2018, a LGPD).
             </p>
 
             <LegalSection title="Quem cuida dos seus dados">
                 <p>
-                    O Domínio é um projeto independente mantido por Guilherme Ramos Nepomuceno, que é o controlador dos dados no sentido
+                    O Destinne é um projeto independente mantido por Guilherme Ramos Nepomuceno, que é o controlador dos dados no sentido
                     da LGPD. Não vendemos dados e não usamos os seus dados para publicidade.
                 </p>
             </LegalSection>

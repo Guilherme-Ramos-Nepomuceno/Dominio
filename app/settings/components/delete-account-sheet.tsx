@@ -7,7 +7,7 @@ const WHAT_GOES = [
     "Lançamentos, cartões, faturas e categorias",
     "Planos do mês, desejos, reservas e objetivos",
     "Regras, preferências e avisos",
-    "A conexão com o banco. O Domínio também tenta desligar a conexão na sua conta da Pluggy.",
+    "A conexão com o banco. O Destinne também tenta desligar a conexão na sua conta da Pluggy.",
 ]
 
 // Folha de confirmação da exclusão: diz o que some, o que acontece com o

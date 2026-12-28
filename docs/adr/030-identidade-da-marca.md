@@ -1,43 +1,53 @@
 # ADR-030: Identidade da marca: "Seu mês no azul.", ícone Torre em D e azul ultramar
 
 - **Data**: 2026-11-18
-- **Revisado**: 2026-12-06
+- **Revisado**: 2026-12-28
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: marca, ui, produto
 
 ## Contexto e problema
 
-O produto mudou de registro para planejamento (ADR-001), mas a marca continuou falando do app antigo. O ícone mostrava barras neon, uma pizza vermelha e receita contra despesa, que é a estatística que a ADR-017 tirou do app. O vermelho do ícone punia antes mesmo de abrir. O app não tinha cor própria (`--primary` é quase preto ou quase branco), e ainda carregava 8 matizes do template (`--chart-1..5`, `--savings`, `--wallet`, `--hobby`) que não significavam nada. O nome "Domínio" fala de controle, enquanto o produto entrega permissão com calma: quanto dá pra gastar hoje.
+O produto mudou de registro para planejamento (ADR-001), mas a marca continuou falando do app antigo. O ícone mostrava barras neon, uma pizza vermelha e receita contra despesa, que é a estatística que a ADR-017 tirou do app. O vermelho do ícone punia antes mesmo de abrir. O app não tinha cor própria (`--primary` é quase preto ou quase branco), e ainda carregava 8 matizes do template (`--chart-1..5`, `--savings`, `--wallet`, `--hobby`) que não significavam nada. O nome antigo, "Domínio", falava de controle, enquanto o produto entrega permissão com calma: quanto dá pra gastar hoje.
 
 ## Fatores de decisão
 
 - A marca precisa dizer o que o app faz antes da pessoa abrir.
-- Manter o nome: todo o sistema, inclusive os repositórios, já se chama Domínio.
+- Um nome só no app, nos textos e nos repositórios.
+- Trocar o nome não pode derrubar quem já usa: sessão, preferências, conexões de banco e de IA.
 - A interface continua neutra, com cor só quando ela significa algo (ADR-013 e ADR-015).
 - Recompensa sem castigo (ADR-010).
 
 ## Opções consideradas
 
-- Nome: manter "Domínio" ou trocar ("No Azul", "Anil", "Folga").
+- Nome: "Destinne", "Domínio", "No Azul", "Anil", "Folga".
 - Ícone: Torre em D, Mascote, Bússola em D, Horizonte.
 - Cor: ultramar "no azul", grafite puro, âmbar.
 - Fonte: só Plus Jakarta; Jakarta + Bricolage Grotesque; Jakarta + Fraunces.
 
 ## Decisão
 
-**Nome e frases.** O nome continua Domínio. A ligação com o azul vem do sentido: ter domínio não é se privar, é saber quanto dá pra gastar. São quatro frases, cada uma com um papel fixo (`lib/brand.ts`):
+**Nome e frases.** O nome é Destinne, e os repositórios são `destinne` e `destinne-api`. A ligação com o planejamento vem do sentido: dar destino ao dinheiro não é se privar, é saber quanto dá pra gastar. São quatro frases, cada uma com um papel fixo (`lib/brand.ts`):
 
 | Papel | Frase | Onde |
 |---|---|---|
 | Assinatura | Seu mês no azul. | Junto da marca: login, título da página |
-| Explicação | Ter domínio não é cortar tudo. É saber quanto dá pra gastar hoje. | Criar conta, descrição do app e do PWA |
-| Chamada | Domine o mês. Fique no azul. | Notificação do começo do mês (API, `monthPlanPayload`) |
-| Conquista | Seu mês, seu domínio. | Plano confirmado e mês fechado no azul (`monthClosedToast`) |
+| Explicação | Dar destino ao dinheiro não é cortar tudo. É saber quanto dá pra gastar hoje. | Criar conta, descrição do app e do PWA |
+| Chamada | Dê destino ao mês. Fique no azul. | Notificação do começo do mês (API, `monthPlanPayload`) |
+| Conquista | Seu mês, seu destino. | Plano confirmado e mês fechado no azul (`monthClosedToast`) |
 
 Regras: ao lado da marca, só a assinatura. Nenhuma tela mostra duas frases. A conquista só aparece quando aconteceu, e um mês estourado fecha em tom neutro.
 
-**Ícone: Torre em D.** O D de Domínio é feito das camadas da torre do mês: orçamento, grupos e, embaixo, a margem livre em azul-claro. O desenho mestre é `public/brand/icon.svg`, e os PNGs do PWA saem de `scripts/brand-icons.mjs`. No app, o desenho é o `BrandMark` (`components/brand/brand.tsx`).
+**Onde o nome antigo fica.** Identificadores já gravados fora do código continuam com `dominio`, porque trocá-los quebraria quem já usa. Não são texto de tela, e não devem ser "corrigidos":
+
+- chaves do `localStorage` (`dominio:*`);
+- escopos do MCP (`dominio:read`, `dominio:write`), guardados nos acessos já aprovados;
+- header `x-dominio-webhook-secret`, registrado na Pluggy;
+- e-mails internos das contas de casal e demo (`@internal.dominio.app`, `@demo.dominio.app`);
+- usuário, banco e contêiner do Docker local;
+- endereços na Vercel e no Render, até haver domínio próprio.
+
+**Ícone: Torre em D.** O D de Destinne é feito das camadas da torre do mês: orçamento, grupos e, embaixo, a margem livre em azul-claro. O desenho mestre é `public/brand/icon.svg`, e os PNGs do PWA saem de `scripts/brand-icons.mjs`. No app, o desenho é o `BrandMark` (`components/brand/brand.tsx`).
 
 **Ícone ou só o D.** O ícone completo (fundo azul arredondado com as camadas brancas) aparece só onde é ícone de fato: favicon, PWA e metadados. Dentro do sistema, no cabeçalho, no menu, no login e no carregamento, aparece só o D em torre, na cor da marca (`BrandMark`), com a margem livre mais clara.
 
@@ -46,7 +56,7 @@ Regras: ao lado da marca, só a assinatura. Nenhuma tela mostra duas frases. A c
 - O contador de chamadas fica no `fetchApi` (`lib/api-activity.ts`), e o `useApiBusy` decide quando animar: só depois de 300 ms, e por pelo menos 1,2 s, para não piscar.
 - É só CSS (`.brand-loader*` em `globals.css`). Com `prefers-reduced-motion`, fica parado.
 
-**Marca escrita.** "domínio" em minúsculas, na Bricolage, com o acento do í em azul como único detalhe de cor (`BrandWordmark`). As medidas do D ao lado da palavra estão em `components/brand/brand.tsx`.
+**Marca escrita.** "destinne" em minúsculas, na Bricolage, com o pingo do i em azul como único detalhe de cor (`BrandWordmark`). As medidas do D ao lado da palavra estão em `components/brand/brand.tsx`.
 
 **Cabeçalho.** A marca fica à esquerda e leva para a Home. À direita ficam os avisos, o mês e a conta. No desktop, a marca no topo do menu também leva para a Home.
 
@@ -85,4 +95,4 @@ Regras: ao lado da marca, só a assinatura. Nenhuma tela mostra duas frases. A c
 ## Links
 
 - [ADR-001](001-de-registro-para-planejamento.md), [ADR-010](010-vitorias-e-sequencia-no-azul.md), [ADR-013](013-pagina-corrida-sem-cartoes.md), [ADR-015](015-hierarquia-da-home.md), [ADR-017](017-bussola-no-lugar-de-estatisticas.md)
-- [ADR-008 (dominio-api)](../../../dominio-api/docs/adr/008-rituais-pwa-e-web-push.md)
+- [ADR-008 (destinne-api)](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/008-rituais-pwa-e-web-push.md)

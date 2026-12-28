@@ -33,7 +33,7 @@ export function NotificationsSection() {
       ) : push.support === "ios-needs-install" ? (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            No iPhone, as notificações funcionam com o Domínio instalado na tela inicial (iOS 16.4 ou mais novo):
+            No iPhone, as notificações funcionam com o Destinne instalado na tela inicial (iOS 16.4 ou mais novo):
           </p>
           <IosInstallSteps />
         </div>
@@ -45,7 +45,7 @@ export function NotificationsSection() {
             {push.subscribed
               ? "Ativadas neste aparelho."
               : push.permission === "denied"
-                ? "As notificações estão bloqueadas para o Domínio neste navegador. Libere nas configurações do navegador."
+                ? "As notificações estão bloqueadas para o Destinne neste navegador. Libere nas configurações do navegador."
                 : "Receba avisos da semana e do plano neste aparelho."}
           </p>
           {push.subscribed ? (

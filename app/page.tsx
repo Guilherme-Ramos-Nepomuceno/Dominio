@@ -41,7 +41,7 @@ const STEPS = [
         title: "Planeje o mês",
         text: "Comece pela renda, separe o que é essencial, o estilo de vida e o futuro. O que sobra vira desejo ou reserva, e você sabe disso antes de gastar.",
         image: planShot,
-        alt: "Tela Planejar do Domínio: novembro confirmado, com a sobra prevista e o quanto já foi gasto do plano.",
+        alt: "Tela Planejar do Destinne: novembro confirmado, com a sobra prevista e o quanto já foi gasto do plano.",
     },
     {
         title: "Viva a semana",
@@ -99,7 +99,7 @@ export default function LandingPage() {
                             {BRAND_SIGNATURE}
                         </h1>
                         <p className="max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty">
-                            O Domínio não é só um lugar para anotar gastos. É um jeito de planejar o mês, viver a semana sabendo quanto ainda dá
+                            O Destinne não é só um lugar para anotar gastos. É um jeito de planejar o mês, viver a semana sabendo quanto ainda dá
                             para gastar e entender para onde foi o dinheiro, sozinho ou a dois.
                         </p>
                         <HeroActions />
@@ -108,7 +108,7 @@ export default function LandingPage() {
                         <Phone
                             src={homeShot}
                             priority
-                            alt="Tela inicial do Domínio: quanto dá para gastar hoje, o que sobra até o fim da semana e 13 semanas seguidas no azul."
+                            alt="Tela inicial do Destinne: quanto dá para gastar hoje, o que sobra até o fim da semana e 13 semanas seguidas no azul."
                         />
                     </div>
                 </section>
@@ -148,7 +148,7 @@ export default function LandingPage() {
 
                     <Section id="bank-title" eyebrow="Seu banco" title="Conexão direta com o banco, em breve">
                         <p>
-                            Estamos preparando a conexão pelo próprio Domínio. Até lá, quem já tem conta na Pluggy (ou quer criar uma, de graça
+                            Estamos preparando a conexão pelo próprio Destinne. Até lá, quem já tem conta na Pluggy (ou quer criar uma, de graça
                             para uso pessoal) conecta hoje com a própria credencial, e os lançamentos chegam sozinhos.
                         </p>
                         <p>Prefere sem banco? O registro rápido leva segundos, e dá para importar o extrato do cartão.</p>

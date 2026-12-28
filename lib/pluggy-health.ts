@@ -1,6 +1,6 @@
 // Como a tela de banco mostra a saúde de cada conexão e os investimentos que
 // vêm do banco. Funções puras (testáveis com node:test). A regra de "está
-// saudável ou não" é do backend (dominio-api utils/pluggy-item-health.ts);
+// saudável ou não" é do backend (destinne-api utils/pluggy-item-health.ts);
 // aqui é só texto e decisão de quais botões aparecem.
 
 export type ItemHealthState = "OK" | "ATTENTION" | "RECONNECT" | "DELETED" | "UNKNOWN"

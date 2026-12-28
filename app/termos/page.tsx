@@ -3,15 +3,15 @@ import Link from "next/link"
 import { ContactLine, LegalList, LegalPage, LegalSection } from "@/components/legal/legal-page"
 
 export const metadata: Metadata = {
-    title: "Termos de uso · Domínio",
-    description: "As regras de uso do Domínio durante o beta.",
+    title: "Termos de uso · Destinne",
+    description: "As regras de uso do Destinne durante o beta.",
 }
 
 export default function TermosPage() {
     return (
         <LegalPage title="Termos de uso">
             <p>
-                Estes termos valem para quem usa o Domínio, um app de planejamento financeiro pessoal e do casal. Ao criar a conta,
+                Estes termos valem para quem usa o Destinne, um app de planejamento financeiro pessoal e do casal. Ao criar a conta,
                 você concorda com eles e com a{" "}
                 <Link href="/privacidade" className="font-medium underline underline-offset-4">
                     Política de privacidade
@@ -19,14 +19,14 @@ export default function TermosPage() {
                 .
             </p>
 
-            <LegalSection title="O que é o Domínio">
+            <LegalSection title="O que é o Destinne">
                 <p>
                     Um projeto independente, mantido por Guilherme Ramos Nepomuceno e em fase beta. O app ajuda a planejar o mês,
                     acompanhar a semana e entender para onde foi o dinheiro, a partir do que você registra ou do que chega do seu banco.
                 </p>
                 <LegalList
                     items={[
-                        <>O Domínio não movimenta dinheiro, não faz pagamentos e não é banco.</>,
+                        <>O Destinne não movimenta dinheiro, não faz pagamentos e não é banco.</>,
                         <>Os números do app são estimativas feitas a partir dos seus registros. Não são consultoria financeira, contábil nem de investimentos.</>,
                     ]}
                 />
@@ -34,7 +34,7 @@ export default function TermosPage() {
 
             <LegalSection title="Gratuito durante o beta">
                 <p>
-                    O Domínio é gratuito enquanto estiver em beta. Se um dia houver cobrança, você será avisado com pelo menos 30 dias de
+                    O Destinne é gratuito enquanto estiver em beta. Se um dia houver cobrança, você será avisado com pelo menos 30 dias de
                     antecedência, nada será cobrado sem o seu aceite e você poderá baixar os seus dados e excluir a conta antes disso.
                 </p>
             </LegalSection>
@@ -52,7 +52,7 @@ export default function TermosPage() {
             <LegalSection title="Conexão com o banco">
                 <p>
                     Hoje, a conexão com o banco usa a sua própria conta na Pluggy, com as suas credenciais. A conexão direta pelo próprio
-                    Domínio está a caminho. Ao conectar, você também segue os termos da Pluggy, e pode desconectar quando quiser.
+                    Destinne está a caminho. Ao conectar, você também segue os termos da Pluggy, e pode desconectar quando quiser.
                 </p>
             </LegalSection>
 
@@ -72,14 +72,14 @@ export default function TermosPage() {
                     items={[
                         <>Por ser beta, o app pode mudar, ficar fora do ar ou ter erros. Fazemos o possível para que isso não aconteça, mas não há garantia de disponibilidade.</>,
                         <>Recomendamos baixar os seus dados de tempos em tempos (Configurações → Conta → Baixar meus dados).</>,
-                        <>Na medida permitida pela lei, o Domínio não responde por decisões financeiras tomadas a partir dos números do app.</>,
+                        <>Na medida permitida pela lei, o Destinne não responde por decisões financeiras tomadas a partir dos números do app.</>,
                     ]}
                 />
             </LegalSection>
 
             <LegalSection title="Encerramento">
                 <p>
-                    Você pode excluir a conta quando quiser, em Configurações → Conta → Excluir minha conta. Se o Domínio for encerrado,
+                    Você pode excluir a conta quando quiser, em Configurações → Conta → Excluir minha conta. Se o Destinne for encerrado,
                     você será avisado com antecedência para baixar os seus dados.
                 </p>
             </LegalSection>

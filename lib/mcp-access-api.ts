@@ -1,4 +1,4 @@
-// Conectar outras IAs ao Domínio por MCP (ver dominio-api: /mcp-access/*).
+// Conectar outras IAs ao Destinne por MCP (ver destinne-api: /mcp-access/*).
 
 import { fetchApi } from "./api"
 
@@ -55,9 +55,9 @@ export function denyMcpAuthRequest(id: string): Promise<{ redirectTo: string }> 
 // Trecho de configuração para clientes que aceitam um servidor MCP remoto com
 // cabeçalho (Claude Code, Cursor, VS Code...).
 export function claudeCodeCommand(serverUrl: string, token: string): string {
-  return `claude mcp add --transport http dominio ${serverUrl} --header "Authorization: Bearer ${token}"`
+  return `claude mcp add --transport http destinne ${serverUrl} --header "Authorization: Bearer ${token}"`
 }
 
 export function mcpJsonConfig(serverUrl: string, token: string): string {
-  return JSON.stringify({ mcpServers: { dominio: { type: "http", url: serverUrl, headers: { Authorization: `Bearer ${token}` } } } }, null, 2)
+  return JSON.stringify({ mcpServers: { destinne: { type: "http", url: serverUrl, headers: { Authorization: `Bearer ${token}` } } } }, null, 2)
 }

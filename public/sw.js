@@ -1,4 +1,4 @@
-// Service worker do Domínio. Só existe para o app ser instalável e receber
+// Service worker do Destinne. Só existe para o app ser instalável e receber
 // notificações push — não guarda páginas nem dados em cache (tudo continua
 // vindo da rede, como no navegador).
 
@@ -18,7 +18,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : "" }
   }
-  const title = data.title || "Domínio"
+  const title = data.title || "Destinne"
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",

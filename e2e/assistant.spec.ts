@@ -225,7 +225,7 @@ test.describe("Conectar outras IAs (MCP)", () => {
     await page.getByRole("textbox", { name: /^Senha/ }).fill(account.password)
     await page.getByRole("button", { name: "Entrar" }).click()
 
-    await expect(page.getByRole("heading", { name: "Claude quer acessar o seu Domínio" })).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Claude quer acessar o seu Destinne" })).toBeVisible()
     await expect(page.getByText("claude.ai", { exact: true })).toBeVisible()
     await page.getByRole("switch", { name: "Permitir registrar e classificar" }).click()
     await page.getByRole("button", { name: "Permitir acesso" }).click()
@@ -248,7 +248,7 @@ test.describe("Conectar outras IAs (MCP)", () => {
     await page.getByLabel("Nome do acesso").fill("Claude Code no notebook")
     await page.getByRole("button", { name: "Criar token" }).click()
 
-    await expect(page.getByText(/claude mcp add --transport http dominio .* --header "Authorization: Bearer dmn_pat_/)).toBeVisible()
+    await expect(page.getByText(/claude mcp add --transport http destinne .* --header "Authorization: Bearer dmn_pat_/)).toBeVisible()
     await expect(page.getByText("Claude Code no notebook")).toBeVisible()
     await expect(page.getByText(/só leitura · ainda não usado · vence em/)).toBeVisible()
 

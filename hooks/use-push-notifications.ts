@@ -75,7 +75,7 @@ export function usePushNotifications() {
       if (result !== "granted") {
         toast({
           title: "Notificações bloqueadas",
-          description: "Libere as notificações do Domínio nas configurações do navegador para ativar.",
+          description: "Libere as notificações do Destinne nas configurações do navegador para ativar.",
           variant: "destructive",
         })
         return
