@@ -191,7 +191,8 @@ function Chat({ vm, onOpenSettings }: { vm: AssistantViewModel; onOpenSettings: 
   const [draft, setDraft] = useState("")
   const [drawerOpen, setDrawerOpen] = useState(false)
   const panel = useConversationPanel()
-  const { ref: frameRef, height: frameHeight } = useFillViewport<HTMLDivElement>()
+  const { ref: frameRef, height: frameHeight, keyboard } = useFillViewport<HTMLDivElement>()
+  const keyboardOpen = keyboard !== null
   const scrollRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -200,7 +201,7 @@ function Chat({ vm, onOpenSettings }: { vm: AssistantViewModel; onOpenSettings: 
     const el = scrollRef.current
     if (!el) return
     el.scrollTo({ top: el.scrollHeight, behavior: vm.streaming ? "auto" : "smooth" })
-  }, [vm.items.length, vm.live?.text, vm.live?.tools.length, vm.pendingText, vm.streaming])
+  }, [vm.items.length, vm.live?.text, vm.live?.tools.length, vm.pendingText, vm.streaming, keyboardOpen])
 
   // Altura do campo acompanha o texto (até um limite).
   useEffect(() => {
@@ -225,8 +226,20 @@ function Chat({ vm, onOpenSettings }: { vm: AssistantViewModel; onOpenSettings: 
     // de baixo, para o campo de mensagem ficar logo acima dela.
     <div
       ref={frameRef}
-      style={frameHeight ? { height: frameHeight } : undefined}
-      className="-mb-[3.25rem] -mt-3 flex h-[calc(100dvh-12rem)] gap-6 md:my-0"
+      style={
+        keyboard
+          ? // A faixa da barra de status só conta enquanto a tela não foi deslocada.
+            { top: keyboard.top, height: keyboard.height, paddingTop: `max(0px, calc(env(safe-area-inset-top) - ${keyboard.top}px))` }
+          : frameHeight
+            ? { height: frameHeight }
+            : undefined
+      }
+      className={cn(
+        "flex",
+        // Com o teclado aberto, cobre a área visível inteira, por cima do
+        // cabeçalho e da barra de baixo.
+        keyboard ? "fixed inset-x-0 z-[60] bg-background px-4 pb-2" : "-mb-[3.25rem] -mt-3 h-[calc(100dvh-12rem)] gap-6 md:my-0",
+      )}
     >
       {panel.open && (
         <aside aria-label="Conversas" className="hidden w-60 shrink-0 flex-col md:flex">
@@ -278,7 +291,7 @@ function Chat({ vm, onOpenSettings }: { vm: AssistantViewModel; onOpenSettings: 
           </button>
         </div>
 
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
           <div className="mx-auto max-w-3xl space-y-6 py-5 md:px-2" aria-live="polite">
             {vm.loadingConversation && (
               <div className="space-y-3" aria-busy>
@@ -341,6 +354,7 @@ function Chat({ vm, onOpenSettings }: { vm: AssistantViewModel; onOpenSettings: 
               <label htmlFor="assistant-message" className="sr-only">
                 Mensagem para o assistente
               </label>
+              {/* 16px no celular: com menos, o iOS dá zoom na tela ao focar o campo. */}
               <textarea
                 id="assistant-message"
                 ref={textareaRef}
@@ -355,7 +369,7 @@ function Chat({ vm, onOpenSettings }: { vm: AssistantViewModel; onOpenSettings: 
                 rows={1}
                 maxLength={4000}
                 placeholder="Pergunte sobre seus gastos, plano, objetivos…"
-                className="max-h-[200px] min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] outline-none placeholder:text-muted-foreground"
+                className="max-h-[200px] min-h-[2.5rem] min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-base md:text-[15px] outline-none placeholder:text-muted-foreground"
               />
               {vm.streaming ? (
                 <button
@@ -463,7 +477,7 @@ function ConversationPanel({ vm, touch = false, onDone }: { vm: AssistantViewMod
 function UserBubble({ text }: { text: string }) {
   return (
     <div className="flex justify-end">
-      <p className="max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-primary/10 px-4 py-2.5 text-[15px] text-foreground">{text}</p>
+      <p className="max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-br-md bg-primary/10 px-4 py-2.5 text-[15px] text-foreground">{text}</p>
     </div>
   )
 }

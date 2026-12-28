@@ -115,6 +115,35 @@ test.describe("Assistente com IA", () => {
     // A mensagem fica na tela para tentar de novo.
     await expect(page.getByText("Como estou esse mês?").last()).toBeVisible()
   })
+
+  test("teclado do celular: o campo fica colado no teclado e não dá zoom", async ({ page, request }) => {
+    const account = await createAccount(request)
+    seedConnection(account.id)
+    await login(page, account)
+    await page.goto("/assistant")
+    const field = page.getByLabel("Mensagem para o assistente")
+    await field.click()
+    // Com menos de 16px o iOS dá zoom ao focar.
+    expect(await field.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16)
+
+    // Teclado do iOS: a janela continua igual, só a área visível encolhe.
+    const setVisibleHeight = (height: number) =>
+      page.evaluate((h) => {
+        Object.defineProperty(window.visualViewport!, "height", { configurable: true, get: () => h })
+        window.visualViewport!.dispatchEvent(new Event("resize"))
+      }, height)
+    const formBottom = () => page.locator("form", { has: field }).evaluate((el) => el.getBoundingClientRect().bottom)
+    const before = await formBottom()
+
+    await setVisibleHeight(500)
+    await expect.poll(formBottom).toBeLessThanOrEqual(500)
+    expect(await formBottom()).toBeGreaterThan(440)
+    await expect(field).toBeFocused()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+
+    await setVisibleHeight(844)
+    await expect.poll(formBottom).toBeCloseTo(before, 0)
+  })
 })
 
 test.describe("Conectar outras IAs (MCP)", () => {
