@@ -13,4 +13,6 @@ export function opensAppFromRoot(user: { isDemo?: boolean } | null): boolean {
 
 // A mesma regra antes da primeira pintura, senão a página pública pisca até o
 // React carregar. Esconde o corpo porque a página segue pintando até a troca.
-export const ROOT_ENTRY_SCRIPT = `(function(){try{var u=JSON.parse(localStorage.getItem(${JSON.stringify(USER_SESSION_KEY)}));if(u&&u.isDemo!==true){var s=document.createElement("style");s.textContent="body{display:none}";document.head.appendChild(s);location.replace(${JSON.stringify(APP_HOME)})}}catch(e){}})()`
+// Texto fixo, sem montar código com variáveis: o teste confere que a chave e o
+// destino são os mesmos das constantes acima.
+export const ROOT_ENTRY_SCRIPT = `(function(){try{var u=JSON.parse(localStorage.getItem("finance-user-session"));if(u&&u.isDemo!==true){var s=document.createElement("style");s.textContent="body{display:none}";document.head.appendChild(s);location.replace("/inicio")}}catch(e){}})()`
