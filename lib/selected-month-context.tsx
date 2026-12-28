@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import { getCurrentMonth } from "@/lib/date-utils"
+import { resolveMonthChoice, serializeMonthChoice } from "@/lib/month-choice"
 import { getSettings } from "@/lib/storage"
 import {
   getCurrentPlanMonthKey,
@@ -18,6 +19,8 @@ const STORAGE_KEY = "dominio:selected-month"
 // Cache do dia de início do mês (Configurações) para a primeira pintura já
 // usar o período certo, antes do GET /settings responder.
 const START_DAY_KEY = "dominio:month-start-day"
+// De quanto em quanto tempo o app aberto confere se o mês virou.
+const TURN_CHECK_MS = 60_000
 
 interface SelectedMonthContextValue {
   selectedMonth: string
@@ -47,20 +50,44 @@ function readCachedStartDay(): number {
 export function SelectedMonthProvider({ children }: { children: ReactNode }) {
   const [selectedMonth, setSelectedMonthState] = useState(getCurrentMonth)
   const [monthStartDay, setMonthStartDay] = useState(1)
+  const [currentMonth, setCurrentMonth] = useState(getCurrentMonth)
+  // Os mesmos valores para os listeners, que não são refeitos a cada render.
+  const startDayRef = useRef(1)
+  const currentMonthRef = useRef(currentMonth)
   const pathname = usePathname()
   // Token com que as configurações foram lidas: o login/cadastro não recarrega
   // a página, então a troca de rota depois dele dispara uma nova leitura.
   const loadedForToken = useRef<string | null>(null)
   const loadRef = useRef<() => void>(() => {})
 
+  // Recalcula o mês de hoje; a escolha salva só vale se foi feita nele.
+  const syncMonth = useCallback((startDay: number) => {
+    const current = getCurrentPlanMonthKey(startDay)
+    startDayRef.current = startDay
+    currentMonthRef.current = current
+    setMonthStartDay(startDay)
+    setCurrentMonth(current)
+    setSelectedMonthState(resolveMonthChoice(localStorage.getItem(STORAGE_KEY), current))
+  }, [])
+
   // Carrega o mês salvo só depois do mount (localStorage não existe no SSR) —
   // evita hydration mismatch entre server (sempre mês atual) e client.
   useEffect(() => {
-    const startDay = readCachedStartDay()
-    setMonthStartDay(startDay)
-    const stored = localStorage.getItem(STORAGE_KEY)
-    setSelectedMonthState(stored || getCurrentPlanMonthKey(startDay))
-  }, [])
+    syncMonth(readCachedStartDay())
+  }, [syncMonth])
+
+  // O mês pode virar com o app aberto, ou parado em segundo plano no celular.
+  useEffect(() => {
+    const check = () => {
+      if (getCurrentPlanMonthKey(startDayRef.current) !== currentMonthRef.current) syncMonth(startDayRef.current)
+    }
+    const timer = setInterval(check, TURN_CHECK_MS)
+    document.addEventListener("visibilitychange", check)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener("visibilitychange", check)
+    }
+  }, [syncMonth])
 
   // Dia de início vem das Configurações da conta ativa; relê ao logar e
   // quando a tela de Configurações salva (evento settings-update).
@@ -74,9 +101,7 @@ export function SelectedMonthProvider({ children }: { children: ReactNode }) {
         .then((settings) => {
           if (cancelled) return
           const day = normalizeMonthStartDay(settings.monthStartDay ?? 1)
-          setMonthStartDay(day)
-          // Sem mês escolhido explicitamente: acompanha o mês do plano de hoje.
-          if (!localStorage.getItem(STORAGE_KEY)) setSelectedMonthState(getCurrentPlanMonthKey(day))
+          syncMonth(day)
           try {
             localStorage.setItem(START_DAY_KEY, String(day))
           } catch {
@@ -94,7 +119,7 @@ export function SelectedMonthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("settings-update", load)
       window.removeEventListener("auth-change", load)
     }
-  }, [])
+  }, [syncMonth])
 
   useEffect(() => {
     const token = localStorage.getItem("finance-token")
@@ -103,7 +128,7 @@ export function SelectedMonthProvider({ children }: { children: ReactNode }) {
 
   const setSelectedMonth = useCallback((month: string) => {
     setSelectedMonthState(month)
-    localStorage.setItem(STORAGE_KEY, month)
+    localStorage.setItem(STORAGE_KEY, serializeMonthChoice(month, currentMonthRef.current))
   }, [])
 
   const value = useMemo<SelectedMonthContextValue>(() => {
@@ -114,10 +139,10 @@ export function SelectedMonthProvider({ children }: { children: ReactNode }) {
       monthStartDay,
       period: getPlanPeriod(year, month, monthStartDay),
       periodRangeLabel: periodLabel(selectedMonth, monthStartDay),
-      currentMonth: getCurrentPlanMonthKey(monthStartDay),
+      currentMonth,
       isInMonth: (dateString: string, m?: string) => isInPlanMonth(dateString, m ?? selectedMonth, monthStartDay),
     }
-  }, [selectedMonth, setSelectedMonth, monthStartDay])
+  }, [selectedMonth, setSelectedMonth, monthStartDay, currentMonth])
 
   return <SelectedMonthContext.Provider value={value}>{children}</SelectedMonthContext.Provider>
 }
