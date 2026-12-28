@@ -386,7 +386,7 @@ export function SettingsView() {
                         <div className="min-w-0 flex-1">
                             <p id="settings-direct-sync-label" className="text-sm font-medium text-foreground">Sincronização direta</p>
                             <p className="text-xs text-muted-foreground">
-                                O que chega do banco entra sozinho: com categoria quando o app reconhece, senão em A classificar. Fatura, possível duplicata e transferência sem a outra ponta ainda pedem revisão.
+                                O que chega do banco entra sozinho: com categoria quando o app reconhece, senão em A classificar. Conta pendente e fatura recebem baixa quando o pagamento aparece no banco; o que gera dúvida ainda pede revisão.
                             </p>
                         </div>
                         <Switch
