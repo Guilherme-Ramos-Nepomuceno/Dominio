@@ -10,6 +10,24 @@ const PER_MONTH: Record<Frequency, number> = {
   yearly: 1 / 12,
 }
 
+export const RECURRING_OCCURRENCES = 12
+
+// As próximas ocorrências de uma recorrência (sem a primeira). Nascem sempre
+// pendentes, inclusive as que já venceram: ter a conta cadastrada não quer
+// dizer que ela foi paga. A baixa vem do pagamento no banco ou da pessoa.
+export function futureOccurrences(start: Date, frequency: string): { date: Date; status: "pending" }[] {
+  return Array.from({ length: RECURRING_OCCURRENCES }, (_, index) => {
+    const step = index + 1
+    const date = new Date(start)
+    if (frequency === "daily") date.setDate(date.getDate() + step)
+    else if (frequency === "weekly") date.setDate(date.getDate() + step * 7)
+    else if (frequency === "monthly") date.setMonth(date.getMonth() + step)
+    else if (frequency === "yearly") date.setFullYear(date.getFullYear() + step)
+    date.setHours(0, 0, 0, 0)
+    return { date, status: "pending" }
+  })
+}
+
 // Valor equivalente por mês (semanal ≈ 4,33×; anual ÷ 12). Frequência
 // desconhecida conta como mensal.
 export function monthlyEquivalent(amount: number, frequency: string | null | undefined): number {

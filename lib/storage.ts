@@ -19,6 +19,7 @@ import { fetchApi } from "./api"
 import { mapCardFromApi } from "./card-mapping"
 import { normalizeMonthStartDay } from "./period"
 import { mapNotificationPrefs } from "./push"
+import { futureOccurrences } from "./recurring"
 import { mapRuleConflict, mapRuleSuggestion, type RuleFeedback } from "./rules"
 import { getActiveAccountSelection } from "./active-account"
 import { invalidateCachedData, notifyDataChanged } from "./data-events"
@@ -861,33 +862,12 @@ export async function addTransaction(
     const baseDate = new Date(transaction.date)
     const head = await createTransactionApi({ ...transaction, status: initialStatus })
 
-    for (let i = 1; i <= 12; i++) {
-      const recurringDate = new Date(baseDate)
-
-      switch (transaction.recurrence) {
-        case "daily":
-          recurringDate.setDate(recurringDate.getDate() + i)
-          break
-        case "weekly":
-          recurringDate.setDate(recurringDate.getDate() + i * 7)
-          break
-        case "monthly":
-          recurringDate.setMonth(recurringDate.getMonth() + i)
-          break
-        case "yearly":
-          recurringDate.setFullYear(recurringDate.getFullYear() + i)
-          break
-      }
-
-      recurringDate.setHours(0, 0, 0, 0)
-      const isOccurrenceFuture = recurringDate > today
-      const occurrenceStatus: TransactionStatus = isCreditCard || isOccurrenceFuture ? "pending" : "paid"
-
+    for (const occurrence of futureOccurrences(baseDate, transaction.recurrence)) {
       await createTransactionApi({
         ...transaction,
-        date: recurringDate.toISOString(),
+        date: occurrence.date.toISOString(),
         parentId: head.id,
-        status: occurrenceStatus,
+        status: occurrence.status,
       })
     }
 
