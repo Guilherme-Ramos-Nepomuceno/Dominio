@@ -62,9 +62,13 @@ test("turno ao vivo: erro fica guardado", () => {
 
 test("resposta sem a tela: espera, mostra a gravada ou avisa que se perdeu", () => {
   const item = { id: "x", role: "user" as const, text: "oi", at: "2026-12-28T12:00:00.000Z" }
-  assert.equal(recoveryState({ transcript: [item, item], pendingMessage: "e agora?" }, 2), "waiting")
-  assert.equal(recoveryState({ transcript: [item, item, item, item], pendingMessage: null }, 2), "ready")
-  assert.equal(recoveryState({ transcript: [item, item], pendingMessage: null }, 2), "lost")
+  assert.equal(recoveryState({ transcript: [item, item], pendingMessage: "e agora?" }, 2, "e agora?"), "waiting")
+  const asked = { ...item, text: "e agora?" }
+  const answer = { ...item, role: "assistant" as const }
+  assert.equal(recoveryState({ transcript: [item, item, asked, answer], pendingMessage: null }, 2, "e agora? "), "ready")
+  assert.equal(recoveryState({ transcript: [item, item], pendingMessage: null }, 2, "e agora?"), "lost")
+  // A tela estava atrasada: o que há de novo é de outra pergunta.
+  assert.equal(recoveryState({ transcript: [{ ...asked, text: "antes" }, answer], pendingMessage: null }, 0, "e agora?"), "lost")
 })
 
 test("reabrir o app: volta à conversa em até meia hora", () => {

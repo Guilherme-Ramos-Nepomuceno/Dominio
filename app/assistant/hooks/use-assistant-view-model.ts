@@ -7,6 +7,7 @@ import { accountScope } from "@/lib/query-client"
 import { notifyDataChanged } from "@/lib/data-events"
 import { useAccount } from "@/components/account/account-context"
 import { useIsDemo } from "@/hooks/use-is-demo"
+import { toast } from "@/hooks/use-toast"
 import {
   EMPTY_TURN,
   applyStreamEvent,
@@ -32,9 +33,36 @@ import {
 
 const ANSWER_LOST = "A resposta não chegou. Mande a pergunta de novo."
 const NOT_SENT = "Sem conexão com o assistente. Confira a internet e mande de novo."
+const NOT_REOPENED = "Não foi possível reabrir a última conversa. Ela continua na lista de conversas."
 const RECOVER_EVERY_MS = 2_000
 // 5 minutos com a tela aberta: mais que isso, a resposta não vem.
 const RECOVER_TRIES = 150
+// No iPhone a leitura às vezes trava em vez de falhar: desiste e tenta de novo.
+const READ_TIMEOUT_MS = 10_000
+const RESUME_TRIES = 3
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+function readConversation(id: string): Promise<Conversation> {
+  return Promise.race([
+    getConversation(id),
+    wait(READ_TIMEOUT_MS).then(() => {
+      throw new Error("tempo esgotado")
+    }),
+  ])
+}
+
+// Reabrindo sozinha, a rede do celular pode ainda estar voltando.
+async function readToResume(id: string, signal: AbortSignal): Promise<Conversation> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await readConversation(id)
+    } catch (error) {
+      if (error instanceof ApiError || signal.aborted || attempt === RESUME_TRIES) throw error
+      await wait(RECOVER_EVERY_MS)
+    }
+  }
+}
 
 // Última conversa aberta em cada conta, para reabrir o app nela.
 const lastKey = (scope: string) => `dominio:assistant-last:${scope}`
@@ -59,18 +87,18 @@ function lastConversation(scope: string): string | null {
 // Pergunta ao servidor até a resposta em andamento terminar. null = perdida;
 // "gone" = o servidor nem guardou a conversa (a primeira resposta falhou).
 // Falha de rede só espera a próxima volta (o celular ainda está reconectando).
-async function waitForAnswer(id: string, known: number, signal: AbortSignal): Promise<Conversation | "gone" | null> {
+async function waitForAnswer(id: string, known: number, question: string, signal: AbortSignal): Promise<Conversation | "gone" | null> {
   for (let attempt = 0; attempt < RECOVER_TRIES && !signal.aborted; attempt++) {
     try {
-      const conversation = await getConversation(id)
-      const state = recoveryState(conversation, known)
+      const conversation = await readConversation(id)
+      const state = recoveryState(conversation, known, question)
       if (state === "ready") return conversation
       if (state === "lost") return null
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return "gone"
       if (error instanceof ApiError && error.status < 500) return null
     }
-    await new Promise((resolve) => setTimeout(resolve, RECOVER_EVERY_MS))
+    await wait(RECOVER_EVERY_MS)
   }
   return null
 }
@@ -149,8 +177,8 @@ export function useAssistantViewModel() {
   // Espera a resposta que o servidor está terminando sem esta tela e mostra o
   // que foi gravado. `known`: quantas mensagens a conversa tinha antes dela.
   const recover = useCallback(
-    async (id: string, known: number, signal: AbortSignal) => {
-      const conversation = await waitForAnswer(id, known, signal)
+    async (id: string, known: number, question: string, signal: AbortSignal) => {
+      const conversation = await waitForAnswer(id, known, question, signal)
       if (signal.aborted) return
       setLive(null)
       if (conversation && conversation !== "gone") {
@@ -191,22 +219,24 @@ export function useAssistantViewModel() {
       abortRef.current = controller
       setLoadingConversation(true)
       try {
-        const conversation = await getConversation(id)
+        const conversation = resuming ? await readToResume(id, controller.signal) : await getConversation(id)
         if (controller.signal.aborted) return
         showConversation(conversation)
         setLoadingConversation(false)
         if (conversation.pendingMessage) {
           setPendingText(conversation.pendingMessage)
           setLive(EMPTY_TURN)
-          await recover(id, conversation.transcript.length, controller.signal)
+          await recover(id, conversation.transcript.length, conversation.pendingMessage, controller.signal)
         }
       } catch (error) {
         if (controller.signal.aborted) return
-        // Apagada em outro aparelho: começa uma nova, sem erro.
-        if (resuming && error instanceof ApiError && error.status === 404) {
+        // Não deu para reabrir: a tela fica em uma conversa nova, para a próxima
+        // pergunta não cair na antiga. Apagada em outro aparelho, nem avisa.
+        if (resuming) {
           setConversationId(null)
           conversationRef.current = null
-          rememberConversation(scope, null)
+          if (error instanceof ApiError && error.status === 404) rememberConversation(scope, null)
+          else setSendError(NOT_REOPENED)
           return
         }
         setSendError(error instanceof ApiError ? error.message : "Não foi possível abrir a conversa. Confira a internet e tente de novo.")
@@ -297,7 +327,7 @@ export function useAssistantViewModel() {
       } catch (error) {
         if (signal.aborted) return
         if (error instanceof ChatConnectionLostError && currentId) {
-          await recover(currentId, items.length, signal)
+          await recover(currentId, items.length, message, signal)
           return
         }
         setLive(null)
@@ -341,7 +371,17 @@ export function useAssistantViewModel() {
 
   const removeConversation = useCallback(
     async (id: string) => {
-      await deleteConversation(id)
+      try {
+        await deleteConversation(id)
+      } catch (error) {
+        // 409: ainda está respondendo.
+        toast({
+          title: "A conversa não foi apagada",
+          description: error instanceof ApiError ? error.message : "Confira a internet e tente de novo.",
+          variant: "destructive",
+        })
+        return
+      }
       if (id === conversationId) await openConversation(null)
       refreshList()
     },

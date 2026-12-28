@@ -48,6 +48,7 @@ A ideia é a pessoa conversar sobre as finanças dela com a IA que ela já paga 
 - **Limites**: 8 rodadas de tools por resposta, 4 mil caracteres por mensagem, histórico enviado de até 400 mil caracteres e gravado de até 2 milhões (depois pede conversa nova), 30 mensagens a cada 10 minutos por pessoa e uma resposta por vez em cada conversa (trava em memória e trava otimista no banco).
 - **Escrita por proposta**: no app, a tool de escrita só cria uma `AssistantAction` PENDING. A pessoa confirma num botão, e só então `apply` roda. Dois cliques aplicam uma vez só, e a proposta vence em 24 horas. Texto do banco não consegue mudar nada sozinho.
 - **Resposta em stream (SSE)**: `POST /assistant/chat` confere tudo antes de abrir o stream. Erro conhecido vira HTTP com status; depois de aberto, vira evento `error`. A conexão cair não interrompe a resposta, porque o iPhone a derruba sempre que a tela apaga: o servidor termina, grava, e `GET /assistant/conversations/:id` diz em `pendingMessage` o que ainda está sendo respondido, para a tela buscar ao voltar. Só o botão "Parar" (`POST /assistant/conversations/:id/stop`) interrompe o provedor. O custo é a chave da pessoa pagar uma resposta que ela talvez não leia, limitada pelas 8 rodadas.
+- **Reabrir na mesma conversa**: voltando em até 30 minutos, a tela abre na última conversa daquela conta; depois disso, em uma nova. Só o id e a hora ficam no navegador.
 
 ### MCP
 

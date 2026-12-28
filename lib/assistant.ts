@@ -178,10 +178,16 @@ export function conversationToResume(stored: string | null, now: number): string
 // O iPhone derruba a conexão quando a tela apaga ou o app sai da frente, mas o
 // servidor termina a resposta e grava. Ao voltar, a tela pergunta como ficou:
 //   waiting = ainda respondendo; ready = gravada; lost = não vai chegar.
-// `known` é quantas mensagens a tela já tinha antes desta pergunta.
-export function recoveryState(conversation: Pick<Conversation, "transcript" | "pendingMessage">, known: number): "waiting" | "ready" | "lost" {
+// `known` é quantas mensagens a tela já tinha antes desta pergunta. Pode estar
+// atrasado, então mensagem nova só vale se for a resposta de `question`.
+export function recoveryState(
+  conversation: Pick<Conversation, "transcript" | "pendingMessage">,
+  known: number,
+  question: string,
+): "waiting" | "ready" | "lost" {
   if (conversation.pendingMessage) return "waiting"
-  return conversation.transcript.length > known ? "ready" : "lost"
+  const asked = conversation.transcript.slice(known).findLast((item) => item.role === "user")
+  return asked?.text.trim() === question.trim() ? "ready" : "lost"
 }
 
 // --- Ações -----------------------------------------------------------------
