@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { ApiError } from "@/lib/api"
 import { accountScope } from "@/lib/query-client"
 import { notifyDataChanged } from "@/lib/data-events"
 import { useAccount } from "@/components/account/account-context"
@@ -10,19 +11,48 @@ import {
   EMPTY_TURN,
   applyStreamEvent,
   domainsForAction,
+  recoveryState,
   type AssistantAction,
+  type Conversation,
   type LiveTurn,
   type TranscriptItem,
 } from "@/lib/assistant"
 import {
+  ChatConnectionLostError,
   confirmAssistantAction,
   deleteConversation,
   getAssistantStatus,
   getConversation,
   listConversations,
   rejectAssistantAction,
+  stopConversation,
   streamChat,
 } from "@/lib/assistant-api"
+
+const ANSWER_LOST = "A resposta não chegou. Mande a pergunta de novo."
+const NOT_SENT = "Sem conexão com o assistente. Confira a internet e mande de novo."
+const RECOVER_EVERY_MS = 2_000
+// 5 minutos com a tela aberta: mais que isso, a resposta não vem.
+const RECOVER_TRIES = 150
+
+// Pergunta ao servidor até a resposta em andamento terminar. null = perdida;
+// "gone" = o servidor nem guardou a conversa (a primeira resposta falhou).
+// Falha de rede só espera a próxima volta (o celular ainda está reconectando).
+async function waitForAnswer(id: string, known: number, signal: AbortSignal): Promise<Conversation | "gone" | null> {
+  for (let attempt = 0; attempt < RECOVER_TRIES && !signal.aborted; attempt++) {
+    try {
+      const conversation = await getConversation(id)
+      const state = recoveryState(conversation, known)
+      if (state === "ready") return conversation
+      if (state === "lost") return null
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return "gone"
+      if (error instanceof ApiError && error.status < 500) return null
+    }
+    await new Promise((resolve) => setTimeout(resolve, RECOVER_EVERY_MS))
+  }
+  return null
+}
 
 // Tela do assistente: configuração da chave, lista de conversas e a conversa
 // aberta (com a resposta chegando em stream e as propostas para confirmar).
@@ -50,6 +80,9 @@ export function useAssistantViewModel() {
   const [sendError, setSendError] = useState<string | null>(null)
   const [busyActionId, setBusyActionId] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  // A conversa aberta e o "Parar", lidos de dentro de uma resposta em andamento.
+  const conversationRef = useRef<string | null>(null)
+  const stopRequestedRef = useRef(false)
   const streaming = live !== null && live.stop === null && live.error === null
 
   // Trocou de conta (pessoal ↔ casal): as conversas são outras. O estado é
@@ -66,34 +99,85 @@ export function useAssistantViewModel() {
     setSendError(null)
     setCanContinue(true)
   }
-  useEffect(() => () => abortRef.current?.abort(), [scope])
+  useEffect(
+    () => () => {
+      abortRef.current?.abort()
+      conversationRef.current = null
+    },
+    [scope],
+  )
 
   const refreshList = useCallback(() => queryClient.invalidateQueries({ queryKey: ["assistant", scope, "conversations"] }), [queryClient, scope])
 
-  const openConversation = useCallback(async (id: string | null) => {
-    abortRef.current?.abort()
-    setLive(null)
-    setPendingText(null)
-    setSendError(null)
-    setConversationId(id)
-    if (!id) {
-      setItems([])
-      setActions({})
-      setCanContinue(true)
-      return
-    }
-    setLoadingConversation(true)
-    try {
-      const conversation = await getConversation(id)
-      setItems(conversation.transcript)
-      setActions(Object.fromEntries(conversation.actions.map((a) => [a.id, a])))
-      setCanContinue(conversation.canContinue)
-    } catch (error) {
-      setSendError(error instanceof Error ? error.message : "Não foi possível abrir a conversa.")
-    } finally {
-      setLoadingConversation(false)
-    }
+  const showConversation = useCallback((conversation: Conversation) => {
+    setItems(conversation.transcript)
+    setActions(Object.fromEntries(conversation.actions.map((a) => [a.id, a])))
+    setCanContinue(conversation.canContinue)
   }, [])
+
+  // Espera a resposta que o servidor está terminando sem esta tela e mostra o
+  // que foi gravado. `known`: quantas mensagens a conversa tinha antes dela.
+  const recover = useCallback(
+    async (id: string, known: number, signal: AbortSignal) => {
+      const conversation = await waitForAnswer(id, known, signal)
+      if (signal.aborted) return
+      setLive(null)
+      if (conversation && conversation !== "gone") {
+        showConversation(conversation)
+        setPendingText(null)
+      } else {
+        if (conversation === "gone") {
+          setConversationId(null)
+          conversationRef.current = null
+        }
+        // A pergunta fica na tela, para copiar ou mandar de novo.
+        setSendError(ANSWER_LOST)
+      }
+      refreshList()
+    },
+    [refreshList, showConversation],
+  )
+
+  const openConversation = useCallback(
+    async (id: string | null) => {
+      abortRef.current?.abort()
+      setLive(null)
+      setPendingText(null)
+      setSendError(null)
+      setConversationId(id)
+      conversationRef.current = id
+      if (!id) {
+        setItems([])
+        setActions({})
+        setCanContinue(true)
+        setLoadingConversation(false)
+        return
+      }
+      const controller = new AbortController()
+      abortRef.current = controller
+      setLoadingConversation(true)
+      try {
+        const conversation = await getConversation(id)
+        if (controller.signal.aborted) return
+        showConversation(conversation)
+        setLoadingConversation(false)
+        if (conversation.pendingMessage) {
+          setPendingText(conversation.pendingMessage)
+          setLive(EMPTY_TURN)
+          await recover(id, conversation.transcript.length, controller.signal)
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return
+        setSendError(error instanceof ApiError ? error.message : "Não foi possível abrir a conversa. Confira a internet e tente de novo.")
+      } finally {
+        if (abortRef.current === controller) {
+          abortRef.current = null
+          setLoadingConversation(false)
+        }
+      }
+    },
+    [recover, showConversation],
+  )
 
   const send = useCallback(
     async (raw: string) => {
@@ -103,8 +187,12 @@ export function useAssistantViewModel() {
       setPendingText(message)
       setLive(EMPTY_TURN)
 
+      // Abortar aqui é sair desta conversa; "Parar" é um pedido ao servidor.
+      abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
+      const { signal } = controller
+      stopRequestedRef.current = false
       let currentId = conversationId
       // Com erro, a resposta não foi gravada: a mensagem e o aviso ficam na tela.
       let failed = false
@@ -113,58 +201,75 @@ export function useAssistantViewModel() {
         await streamChat(
           { conversationId: conversationId ?? undefined, message },
           (event) => {
+            if (signal.aborted) return
             if (event.type === "conversation") {
               currentId = event.id
               setConversationId(event.id)
+              conversationRef.current = event.id
+              // Apertou "Parar" antes de a conversa ter id.
+              if (stopRequestedRef.current) void stopConversation(event.id).catch(() => {})
               return
             }
             if (event.type === "error") failed = true
             if (event.type === "action") setActions((prev) => ({ ...prev, [event.action.id]: event.action }))
             setLive((turn) => (turn ? applyStreamEvent(turn, event) : turn))
           },
-          controller.signal,
+          signal,
         )
-      } catch (error) {
-        if (controller.signal.aborted) {
-          // Parou de propósito: o servidor grava o que já estava consistente.
-        } else {
-          setLive(null)
-          setPendingText(null)
-          setSendError(error instanceof Error ? error.message : "Não foi possível falar com o assistente.")
+
+        // Primeira mensagem de uma conversa nova falhou: o servidor não guarda
+        // a conversa vazia, então a tela volta para "conversa nova".
+        if (failed && !conversationId) {
+          setConversationId(null)
+          conversationRef.current = null
           return
+        }
+
+        // A versão do servidor é a que vale (ids, ações, o que foi gravado).
+        if (currentId) {
+          try {
+            const conversation = await getConversation(currentId)
+            if (signal.aborted) return
+            showConversation(conversation)
+            if (!failed) {
+              setLive(null)
+              setPendingText(null)
+            }
+          } catch {
+            // Fica com o que chegou pelo stream.
+          }
+          refreshList()
+        }
+      } catch (error) {
+        if (signal.aborted) return
+        if (error instanceof ChatConnectionLostError && currentId) {
+          await recover(currentId, items.length, signal)
+          return
+        }
+        setLive(null)
+        if (error instanceof ApiError) {
+          setPendingText(null)
+          setSendError(error.message)
+        } else {
+          // Não dá para saber se a pergunta chegou: ela fica na tela, e a lista
+          // mostra a conversa se o servidor a criou.
+          setSendError(NOT_SENT)
+          refreshList()
         }
       } finally {
         if (abortRef.current === controller) abortRef.current = null
       }
-
-      // Primeira mensagem de uma conversa nova falhou: o servidor não guarda
-      // a conversa vazia, então a tela volta para "conversa nova".
-      if (failed && !conversationId) {
-        setConversationId(null)
-        return
-      }
-
-      // A versão do servidor é a que vale (ids, ações, o que foi gravado).
-      if (currentId) {
-        try {
-          const conversation = await getConversation(currentId)
-          setItems(conversation.transcript)
-          setActions(Object.fromEntries(conversation.actions.map((a) => [a.id, a])))
-          setCanContinue(conversation.canContinue)
-          if (!failed) {
-            setLive(null)
-            setPendingText(null)
-          }
-        } catch {
-          // Fica com o que chegou pelo stream.
-        }
-        refreshList()
-      }
     },
-    [conversationId, streaming, refreshList],
+    [conversationId, items.length, streaming, recover, refreshList, showConversation],
   )
 
-  const stop = useCallback(() => abortRef.current?.abort(), [])
+  // O servidor fecha a resposta com o que já tinha, e ela chega pelo caminho
+  // normal (stream ou espera).
+  const stop = useCallback(() => {
+    stopRequestedRef.current = true
+    const id = conversationRef.current
+    if (id) void stopConversation(id).catch(() => {})
+  }, [])
 
   const resolveAction = useCallback(async (id: string, confirm: boolean) => {
     setBusyActionId(id)

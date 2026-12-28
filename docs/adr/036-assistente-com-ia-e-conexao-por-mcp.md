@@ -1,7 +1,7 @@
 # ADR-036: Assistente com IA (chave da própria pessoa) e tools compartilhadas com o MCP
 
 - **Data**: 2026-11-30
-- **Revisado**: 2026-12-06
+- **Revisado**: 2026-12-28
 - **Status**: Aceito
 - **Decisores**: Guilherme Ramos Nepomuceno
 - **Tags**: assistente, IA, MCP, OAuth, segurança, LGPD
@@ -41,7 +41,7 @@ A ideia é a pessoa conversar sobre as finanças dela com a IA que ela já paga 
 - **Claude**: raciocínio adaptativo, cache de prompt e fallback do servidor em caso de recusa (parâmetros em `src/assistant/runners/`). A entrada de tool é validada antes de rodar, e turno cortado por `max_tokens` ou recusa nunca executa tool.
 - **Limites**: 8 rodadas de tools por resposta, 4 mil caracteres por mensagem, histórico de até 400 mil caracteres (depois pede conversa nova), 30 mensagens a cada 10 minutos por pessoa e uma resposta por vez em cada conversa (trava em memória e trava otimista no banco).
 - **Escrita por proposta**: no app, a tool de escrita só cria uma `AssistantAction` PENDING. A pessoa confirma num botão, e só então `apply` roda. Dois cliques aplicam uma vez só, e a proposta vence em 24 horas. Texto do banco não consegue mudar nada sozinho.
-- **Resposta em stream (SSE)**: `POST /assistant/chat` confere tudo antes de abrir o stream. Erro conhecido vira HTTP com status; depois de aberto, vira evento `error`. Fechar a tela interrompe o provedor.
+- **Resposta em stream (SSE)**: `POST /assistant/chat` confere tudo antes de abrir o stream. Erro conhecido vira HTTP com status; depois de aberto, vira evento `error`. A conexão cair não interrompe a resposta, porque o iPhone a derruba sempre que a tela apaga: o servidor termina, grava, e `GET /assistant/conversations/:id` diz em `pendingMessage` o que ainda está sendo respondido, para a tela buscar ao voltar. Só o botão "Parar" (`POST /assistant/conversations/:id/stop`) interrompe o provedor. O custo é a chave da pessoa pagar uma resposta que ela talvez não leia, limitada pelas 8 rodadas.
 
 ### MCP
 

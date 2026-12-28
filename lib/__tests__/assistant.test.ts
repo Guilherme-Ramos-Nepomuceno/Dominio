@@ -8,6 +8,7 @@ import {
   domainsForAction,
   normalizeApiKey,
   parseBlocks,
+  recoveryState,
   splitBold,
   stopNotice,
   type StreamEvent,
@@ -55,6 +56,13 @@ test("turno ao vivo: texto, consultas e ações", () => {
 test("turno ao vivo: erro fica guardado", () => {
   const turn = applyStreamEvent(EMPTY_TURN, { type: "error", code: "INVALID_KEY", message: "Chave recusada" })
   assert.deepEqual(turn.error, { code: "INVALID_KEY", message: "Chave recusada" })
+})
+
+test("resposta sem a tela: espera, mostra a gravada ou avisa que se perdeu", () => {
+  const item = { id: "x", role: "user" as const, text: "oi", at: "2026-12-28T12:00:00.000Z" }
+  assert.equal(recoveryState({ transcript: [item, item], pendingMessage: "e agora?" }, 2), "waiting")
+  assert.equal(recoveryState({ transcript: [item, item, item, item], pendingMessage: null }, 2), "ready")
+  assert.equal(recoveryState({ transcript: [item, item], pendingMessage: null }, 2), "lost")
 })
 
 test("aviso de parada só quando não terminou normal", () => {

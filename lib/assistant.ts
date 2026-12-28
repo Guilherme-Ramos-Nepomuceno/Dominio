@@ -59,6 +59,8 @@ export interface Conversation extends ConversationSummary {
   transcript: TranscriptItem[]
   actions: AssistantAction[]
   canContinue: boolean
+  // Pergunta que o servidor ainda está respondendo (null = nada em andamento).
+  pendingMessage?: string | null
 }
 
 export type StreamEvent =
@@ -153,6 +155,17 @@ export function stopNotice(stop: TurnStop | null | undefined): string | null {
     default:
       return null
   }
+}
+
+// --- Resposta que continua sem a tela -----------------------------------------
+
+// O iPhone derruba a conexão quando a tela apaga ou o app sai da frente, mas o
+// servidor termina a resposta e grava. Ao voltar, a tela pergunta como ficou:
+//   waiting = ainda respondendo; ready = gravada; lost = não vai chegar.
+// `known` é quantas mensagens a tela já tinha antes desta pergunta.
+export function recoveryState(conversation: Pick<Conversation, "transcript" | "pendingMessage">, known: number): "waiting" | "ready" | "lost" {
+  if (conversation.pendingMessage) return "waiting"
+  return conversation.transcript.length > known ? "ready" : "lost"
 }
 
 // --- Ações -----------------------------------------------------------------
