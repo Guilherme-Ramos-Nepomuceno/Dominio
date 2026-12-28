@@ -157,6 +157,22 @@ export function stopNotice(stop: TurnStop | null | undefined): string | null {
   }
 }
 
+// --- Conversa que continua aberta ---------------------------------------------
+
+// O iPhone descarta o app com a tela apagada. Voltando em até meia hora, a tela
+// reabre a mesma conversa; depois disso, começa uma nova.
+export const RESUME_WINDOW_MS = 30 * 60 * 1000
+
+export function conversationToResume(stored: string | null, now: number): string | null {
+  if (!stored) return null
+  try {
+    const { id, at } = JSON.parse(stored) as { id?: unknown; at?: unknown }
+    return typeof id === "string" && typeof at === "number" && now - at <= RESUME_WINDOW_MS ? id : null
+  } catch {
+    return null
+  }
+}
+
 // --- Resposta que continua sem a tela -----------------------------------------
 
 // O iPhone derruba a conexão quando a tela apaga ou o app sai da frente, mas o

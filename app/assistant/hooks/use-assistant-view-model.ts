@@ -10,6 +10,7 @@ import { useIsDemo } from "@/hooks/use-is-demo"
 import {
   EMPTY_TURN,
   applyStreamEvent,
+  conversationToResume,
   domainsForAction,
   recoveryState,
   type AssistantAction,
@@ -34,6 +35,26 @@ const NOT_SENT = "Sem conexão com o assistente. Confira a internet e mande de n
 const RECOVER_EVERY_MS = 2_000
 // 5 minutos com a tela aberta: mais que isso, a resposta não vem.
 const RECOVER_TRIES = 150
+
+// Última conversa aberta em cada conta, para reabrir o app nela.
+const lastKey = (scope: string) => `dominio:assistant-last:${scope}`
+
+function rememberConversation(scope: string, id: string | null) {
+  try {
+    if (id) localStorage.setItem(lastKey(scope), JSON.stringify({ id, at: Date.now() }))
+    else localStorage.removeItem(lastKey(scope))
+  } catch {
+    // Aba privada: só não lembra na próxima visita.
+  }
+}
+
+function lastConversation(scope: string): string | null {
+  try {
+    return conversationToResume(localStorage.getItem(lastKey(scope)), Date.now())
+  } catch {
+    return null
+  }
+}
 
 // Pergunta ao servidor até a resposta em andamento terminar. null = perdida;
 // "gone" = o servidor nem guardou a conversa (a primeira resposta falhou).
@@ -102,10 +123,20 @@ export function useAssistantViewModel() {
   useEffect(
     () => () => {
       abortRef.current?.abort()
+      if (conversationRef.current) rememberConversation(scope, conversationRef.current)
       conversationRef.current = null
     },
     [scope],
   )
+
+  // O prazo para reabrir conta de quando a tela saiu da frente.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden" && conversationRef.current) rememberConversation(scope, conversationRef.current)
+    }
+    document.addEventListener("visibilitychange", onHide)
+    return () => document.removeEventListener("visibilitychange", onHide)
+  }, [scope])
 
   const refreshList = useCallback(() => queryClient.invalidateQueries({ queryKey: ["assistant", scope, "conversations"] }), [queryClient, scope])
 
@@ -129,23 +160,26 @@ export function useAssistantViewModel() {
         if (conversation === "gone") {
           setConversationId(null)
           conversationRef.current = null
+          rememberConversation(scope, null)
         }
         // A pergunta fica na tela, para copiar ou mandar de novo.
         setSendError(ANSWER_LOST)
       }
       refreshList()
     },
-    [refreshList, showConversation],
+    [refreshList, scope, showConversation],
   )
 
   const openConversation = useCallback(
-    async (id: string | null) => {
+    // `resuming`: a tela reabrindo sozinha na última conversa.
+    async (id: string | null, resuming = false) => {
       abortRef.current?.abort()
       setLive(null)
       setPendingText(null)
       setSendError(null)
       setConversationId(id)
       conversationRef.current = id
+      rememberConversation(scope, id)
       if (!id) {
         setItems([])
         setActions({})
@@ -168,6 +202,13 @@ export function useAssistantViewModel() {
         }
       } catch (error) {
         if (controller.signal.aborted) return
+        // Apagada em outro aparelho: começa uma nova, sem erro.
+        if (resuming && error instanceof ApiError && error.status === 404) {
+          setConversationId(null)
+          conversationRef.current = null
+          rememberConversation(scope, null)
+          return
+        }
         setSendError(error instanceof ApiError ? error.message : "Não foi possível abrir a conversa. Confira a internet e tente de novo.")
       } finally {
         if (abortRef.current === controller) {
@@ -176,8 +217,19 @@ export function useAssistantViewModel() {
         }
       }
     },
-    [recover, showConversation],
+    [recover, scope, showConversation],
   )
+
+  // Reabre a última conversa se a tela ficou pouco tempo fechada.
+  const canChat = configured && !isReadOnly
+  useEffect(() => {
+    if (!canChat) return
+    const timer = setTimeout(() => {
+      const last = conversationRef.current ? null : lastConversation(scope)
+      if (last) void openConversation(last, true)
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [canChat, scope, openConversation])
 
   const send = useCallback(
     async (raw: string) => {
@@ -206,6 +258,7 @@ export function useAssistantViewModel() {
               currentId = event.id
               setConversationId(event.id)
               conversationRef.current = event.id
+              rememberConversation(scope, event.id)
               // Apertou "Parar" antes de a conversa ter id.
               if (stopRequestedRef.current) void stopConversation(event.id).catch(() => {})
               return
@@ -222,6 +275,7 @@ export function useAssistantViewModel() {
         if (failed && !conversationId) {
           setConversationId(null)
           conversationRef.current = null
+          rememberConversation(scope, null)
           return
         }
 
@@ -260,7 +314,7 @@ export function useAssistantViewModel() {
         if (abortRef.current === controller) abortRef.current = null
       }
     },
-    [conversationId, items.length, streaming, recover, refreshList, showConversation],
+    [conversationId, items.length, streaming, recover, refreshList, scope, showConversation],
   )
 
   // O servidor fecha a resposta com o que já tinha, e ela chega pelo caminho
@@ -306,7 +360,7 @@ export function useAssistantViewModel() {
     refreshStatus,
     conversations: conversationsQuery.data ?? [],
     conversationId,
-    openConversation,
+    openConversation: (id: string | null) => openConversation(id),
     removeConversation,
     items,
     actions,

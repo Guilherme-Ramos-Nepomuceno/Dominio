@@ -3,7 +3,9 @@ import assert from "node:assert/strict"
 import {
   EMPTY_TURN,
   applyStreamEvent,
+  RESUME_WINDOW_MS,
   checkApiKey,
+  conversationToResume,
   createSseParser,
   domainsForAction,
   normalizeApiKey,
@@ -63,6 +65,14 @@ test("resposta sem a tela: espera, mostra a gravada ou avisa que se perdeu", () 
   assert.equal(recoveryState({ transcript: [item, item], pendingMessage: "e agora?" }, 2), "waiting")
   assert.equal(recoveryState({ transcript: [item, item, item, item], pendingMessage: null }, 2), "ready")
   assert.equal(recoveryState({ transcript: [item, item], pendingMessage: null }, 2), "lost")
+})
+
+test("reabrir o app: volta à conversa em até meia hora", () => {
+  const stored = JSON.stringify({ id: "c1", at: 1_000 })
+  assert.equal(conversationToResume(stored, 1_000 + RESUME_WINDOW_MS), "c1")
+  assert.equal(conversationToResume(stored, 1_001 + RESUME_WINDOW_MS), null)
+  assert.equal(conversationToResume(null, 0), null)
+  assert.equal(conversationToResume("{quebrado", 0), null)
 })
 
 test("aviso de parada só quando não terminou normal", () => {

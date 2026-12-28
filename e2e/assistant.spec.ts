@@ -156,6 +156,18 @@ test.describe("Assistente com IA", () => {
 
     await expect(page.getByText("Você gastou R$ 820 com mercado.")).toBeVisible()
     await expect(page.getByText(question)).toHaveCount(1)
+
+    // O iPhone descartou o app: reabre na mesma conversa; muito depois, em uma nova.
+    await page.reload()
+    await expect(page.getByText("Você gastou R$ 820 com mercado.")).toBeVisible()
+    await page.addInitScript(() => {
+      for (const key of Object.keys(localStorage).filter((k) => k.startsWith("dominio:assistant-last:"))) {
+        localStorage.setItem(key, JSON.stringify({ id: "conv-queda", at: 0 }))
+      }
+    })
+    await page.reload()
+    await expect(page.getByText("Conversa nova")).toBeVisible()
+    await expect(page.getByText("Você gastou R$ 820 com mercado.")).toHaveCount(0)
     await expect(page.getByText(/Failed to fetch|Load failed|A resposta não chegou/)).toHaveCount(0)
   })
 

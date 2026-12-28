@@ -212,7 +212,7 @@ function Chat({ vm, onOpenSettings }: { vm: AssistantViewModel; onOpenSettings: 
   }, [draft])
 
   const submit = (text = draft) => {
-    if (!text.trim() || vm.streaming || !vm.canContinue) return
+    if (!text.trim() || vm.streaming || vm.loadingConversation || !vm.canContinue) return
     void vm.send(text)
     setDraft("")
   }
