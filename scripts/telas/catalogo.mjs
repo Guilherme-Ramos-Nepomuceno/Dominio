@@ -92,6 +92,7 @@ export const SCENES = [
   { id: "cartoes-editar", route: "/cards", title: "Editar cartão", section: "Contas e cartões", steps: cardMenu("Editar") },
   { id: "cartoes-importar", route: "/cards", title: "Importar extrato", section: "Contas e cartões", steps: cardMenu("Importar extrato") },
   { id: "cartoes-juntar", route: "/cards", title: "Juntar cartões", section: "Contas e cartões", steps: cardMenu("Juntar com outro") },
+  { id: "banco-credencial", route: "/bank-sync", title: "Conectar com a própria credencial", section: "Contas e cartões", skip: "a conexão com o banco fica desligada no demo" },
 
   // Organização
   { id: "categorias-nova", route: "/categories", title: "Nova categoria", section: "Organização", steps: [plus("Nova categoria")] },

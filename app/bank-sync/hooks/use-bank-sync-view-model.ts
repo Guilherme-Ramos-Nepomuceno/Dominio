@@ -164,6 +164,7 @@ export function useBankSyncViewModel() {
     }
   }
 
+  // Alternativa ao itemId colado, para quem não o tem à mão.
   // Abre o widget da Pluggy (só MeuPluggy) com um token gerado pelas
   // credenciais da pessoa. No fim, o itemId volta sozinho — nada de copiar do
   // dashboard. Um widget por banco: cada banco do MeuPluggy é autorizado à parte.
@@ -229,20 +230,36 @@ export function useBankSyncViewModel() {
     }
   }
 
-  const saveCredentials = async (clientId: string, clientSecret: string, onConnected?: (item: PluggyItemStatus) => void) => {
+  // Salva as chaves e, no primeiro acesso, já conecta o banco do itemId colado
+  // junto. Devolve se as chaves foram salvas, mesmo que o banco não tenha entrado.
+  const saveCredentials = async (
+    clientId: string,
+    clientSecret: string,
+    options: { pluggyItemId?: string; onConnected?: (item: PluggyItemStatus) => void } = {},
+  ): Promise<boolean> => {
     setIsSavingCredentials(true)
-    let saved = false
     try {
       await savePluggyCredentials(clientId, clientSecret)
-      saved = true
-      await loadAll()
     } catch (error: any) {
       toast({ title: "Não foi possível salvar", description: error.message || "Confira o clientId/clientSecret.", variant: "destructive" })
+      return false
     } finally {
       setIsSavingCredentials(false)
     }
-    // Credencial certa: segue direto pro banco, sem a pessoa procurar o botão.
-    if (saved) await connectBank(undefined, onConnected)
+
+    if (options.pluggyItemId) {
+      const item = await addItem(options.pluggyItemId)
+      if (item) {
+        options.onConnected?.(item)
+        return true
+      }
+    } else {
+      toast({ title: "Chaves salvas", variant: "success" })
+    }
+    // As chaves já valem: a tela passa para a etapa do banco. Se a recarga
+    // falhar, a invalidação do cache busca de novo.
+    await loadAll().catch(() => undefined)
+    return true
   }
 
   const updateSyncFromDate = async (itemId: string, syncFromDate: string | null, discardExistingBefore?: boolean) => {

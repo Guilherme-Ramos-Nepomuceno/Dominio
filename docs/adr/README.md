@@ -50,7 +50,7 @@ Os ADRs dizem **como o projeto é hoje**: as decisões e as regras de negócio q
 | [022](022-logica-pura-testavel-e-mvvm.md) | Lógica pura testável e MVVM | destinne |
 | [023](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/023-backend-como-fonte-dos-dados-padrao.md) | Backend como única fonte dos dados padrão | destinne-api |
 | [024](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/024-migrations-somente-aditivas.md) | Migrations somente aditivas | destinne-api |
-| [025](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/025-conexao-pluggy-pelo-widget-e-webhook.md) | Conexão da Pluggy pelo widget e aviso por webhook | destinne-api |
+| [025](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/025-conexao-pluggy-pelo-widget-e-webhook.md) | Conexão da Pluggy pelo itemId e aviso por webhook | destinne-api |
 | [026](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/026-job-de-notificacoes-na-api-e-api-acordada.md) | Job de notificações dentro da API, e API mantida acordada | destinne-api |
 | [027](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/027-fatura-aberta-e-pendencias-pagas-pelo-banco.md) | Fatura aberta como "a pagar" e pendências pagas pelo banco | destinne-api |
 | [028](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/028-saude-da-conexao-e-investimentos-da-pluggy.md) | Saúde da conexão, investimentos e webhook completo da Pluggy | destinne-api |
