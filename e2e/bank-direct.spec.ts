@@ -39,4 +39,15 @@ test.describe("Banco sem conexão", () => {
     await expect(connect).toBeDisabled()
     await page.getByLabel("itemId do banco na Pluggy").fill("9f8e7d6c-1a2b-4c3d-8e9f-1a2b3c4d5e6f")
     await expect(connect).toBeEnabled()
-  })})
+  })
+  test("chaves salvas sem banco pedem o banco, em vez de dizer que está em dia", async ({ page, request }) => {
+    const account = await createAccount(request)
+    sql(`INSERT INTO "PluggyConnection" (id, "userId", "clientIdCiphertext", "clientSecretCiphertext", "updatedAt") VALUES (${q(`e2e-${account.id}`)}, ${q(account.id)}, 'x', 'x', now())`)
+    await login(page, account)
+    await page.goto("/bank-sync")
+
+    await expect(page.getByText("Falta conectar o banco")).toBeVisible()
+    await expect(page.getByText("Extrato em dia")).toHaveCount(0)
+    await expect(page.getByLabel("itemId do banco na Pluggy")).toBeVisible()
+  })
+})

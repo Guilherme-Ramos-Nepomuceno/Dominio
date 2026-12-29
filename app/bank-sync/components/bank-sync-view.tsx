@@ -923,13 +923,15 @@ export function BankSyncView() {
           <section aria-labelledby="sync-hero-label" className="space-y-4">
             <div>
               <p id="sync-hero-label" className="text-sm text-muted-foreground">
-                {toReview > 0 ? "Para revisar" : "Extrato em dia"}
+                {toReview > 0 ? "Para revisar" : items.length === 0 ? "Nenhum banco conectado" : "Extrato em dia"}
               </p>
               {toReview > 0 ? (
                 <p className="mt-1 text-5xl font-semibold tracking-tight leading-none tabular-nums text-foreground">
                   {toReview}
                   <span className="ml-2 text-xl font-medium text-muted-foreground">{toReview === 1 ? "lançamento" : "lançamentos"}</span>
                 </p>
+              ) : items.length === 0 ? (
+                <p className="mt-1 text-2xl font-semibold text-foreground">Falta conectar o banco</p>
               ) : (
                 <p className="mt-1 flex items-center gap-2 text-2xl font-semibold text-foreground">
                   <CheckCircle size={24} weight="fill" className="text-positive-ink" aria-hidden />
