@@ -1,6 +1,7 @@
 // Camada de dados do app: sempre busca/grava no backend (destinne-api).
 // Não há mais persistência local — os dados vivem só no servidor.
 
+import type { PluggyCardSuggestion } from "./pluggy-account-card"
 import type {
   Transaction,
   Category,
@@ -521,6 +522,10 @@ export interface PluggyAccount {
   type: string
   subtype?: string
   balance: number
+  // Conta ainda não ligada: cadastro preenchido pelo banco e o cartão do app
+  // que parece ser ela (ver ADR-025).
+  suggestion?: PluggyCardSuggestion | null
+  matchedCardId?: string | null
 }
 
 // Já vem no formato que a tela de revisão (ReviewStep) sabe renderizar —

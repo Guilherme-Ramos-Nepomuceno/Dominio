@@ -153,7 +153,7 @@ export function useBankSyncViewModel() {
     setIsAddingItem(true)
     try {
       const item = await addPluggyItem(pluggyItemId, syncFromDate)
-      toast({ title: "Banco conectado", description: "Agora ligue as contas desse banco aos seus cartões.", variant: "success" })
+      toast({ title: "Banco conectado", description: "Agora confira as contas dele. Os dados já vêm preenchidos.", variant: "success" })
       await loadAll()
       return item
     } catch (error: any) {
@@ -292,11 +292,13 @@ export function useBankSyncViewModel() {
   const mapAccount = async (itemId: string, pluggyAccountId: string, cardId: string, paymentMethod?: PaymentMethod) => {
     try {
       await mapPluggyAccount(itemId, pluggyAccountId, cardId, paymentMethod)
-      toast({ title: "Conta mapeada!", variant: "success" })
-      await loadAll()
     } catch (error: any) {
-      toast({ title: "Não foi possível mapear", description: error.message, variant: "destructive" })
+      toast({ title: "Não foi possível ligar a conta", description: error.message, variant: "destructive" })
+      return
     }
+    toast({ title: "Conta ligada", variant: "success" })
+    // A ligação já valeu: se a recarga falhar, a invalidação do cache busca de novo.
+    await loadAll().catch(() => undefined)
   }
 
   const sync = async () => {

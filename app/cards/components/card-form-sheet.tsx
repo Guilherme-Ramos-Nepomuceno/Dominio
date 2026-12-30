@@ -27,14 +27,19 @@ const dayInput =
 export function CardFormSheet({
   mode,
   initial,
+  note,
   onSubmit,
   onClose,
 }: {
   mode: "new" | "edit"
   initial?: Partial<Card>
+  note?: string
   onSubmit: (values: CardFormValues) => Promise<void>
   onClose: () => void
 }) {
+  // Cadastro preenchido pelo banco: dia que ele não informou fica em branco,
+  // em vez de um valor inventado que pareceria do banco.
+  const prefilled = mode === "new" && !!initial
   const [name, setName] = useState(initial?.name ?? "")
   const [lastDigits, setLastDigits] = useState(initial?.lastDigits === "0000" ? "" : (initial?.lastDigits ?? ""))
   const [bankName, setBankName] = useState<BankName>(initial?.bankName ?? "nubank")
@@ -43,11 +48,11 @@ export function CardFormSheet({
   const [hasCredit, setHasCredit] = useState(initial?.hasCredit ?? true)
   const [hasDebit, setHasDebit] = useState(initial?.hasDebit ?? false)
   const [limit, setLimit] = useState(initial?.limit ? formatCurrencyInput(Math.round(initial.limit * 100).toString()) : "")
-  const [dueDate, setDueDate] = useState(initial?.dueDate ? String(initial.dueDate) : "10")
+  const [dueDate, setDueDate] = useState(initial?.dueDate ? String(initial.dueDate) : prefilled ? "" : "10")
   // Crédito vinculado ao banco: limite e datas são sempre os do banco (o
   // backend ignora edição desses campos) — mostra só pra leitura.
   const fromBank = !!initial?.bank?.credit
-  const [closingDate, setClosingDate] = useState(initial?.closingDate ? String(initial.closingDate) : "3")
+  const [closingDate, setClosingDate] = useState(initial?.closingDate ? String(initial.closingDate) : prefilled ? "" : "3")
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -89,8 +94,8 @@ export function CardFormSheet({
           ? {}
           : {
               limit: hasCredit ? (limit ? parseCurrencyInput(limit) : undefined) : undefined,
-              dueDate: hasCredit ? Number.parseInt(dueDate) : undefined,
-              closingDate: hasCredit ? Number.parseInt(closingDate) : undefined,
+              dueDate: hasCredit ? Number.parseInt(dueDate) || undefined : undefined,
+              closingDate: hasCredit ? Number.parseInt(closingDate) || undefined : undefined,
             }),
       })
       onClose()
@@ -114,6 +119,8 @@ export function CardFormSheet({
         </SheetPrimaryButton>
       }
     >
+      {note && <p className="text-sm text-muted-foreground">{note}</p>}
+
       {/* Prévia + nome */}
       <div className="flex items-center gap-3">
         <BankIcon size={30} weight="fill" color={bankColors[bankName]} className="shrink-0 transition-colors" aria-hidden />
@@ -127,7 +134,7 @@ export function CardFormSheet({
             }}
             placeholder={isAccount ? "Ex: Conta do Itaú" : "Ex: Nubank Roxinho"}
             maxLength={40}
-            autoFocus={mode === "new"}
+            autoFocus={mode === "new" && !prefilled}
             className="text-xl font-semibold"
           />
         </label>
@@ -224,7 +231,9 @@ export function CardFormSheet({
               <input type="number" min={1} max={31} value={dueDate} onChange={(e) => setDueDate(e.target.value)} aria-label="Dia de vencimento" className={dayInput} />
             </p>
             <p className="text-xs text-muted-foreground">
-              Compras a partir do dia {closingDate || "—"} entram na fatura seguinte.
+              {mode === "new" && (!closingDate || !dueDate)
+                ? "Não lembra? Deixe em branco: usamos um dia comum desse banco e você ajusta depois."
+                : `Compras a partir do dia ${closingDate || "—"} entram na fatura seguinte.`}
             </p>
           </div>
         </div>
