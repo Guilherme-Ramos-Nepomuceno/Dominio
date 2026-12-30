@@ -73,6 +73,8 @@ export interface RuleSuggestion {
   categoryId: string
   label: string
   count: number
+  // Veio de compra parcelada: pergunta antes se é compra ou assinatura.
+  fromInstallments: boolean
 }
 
 export async function getRuleSuggestions(): Promise<RuleSuggestion[]> {
@@ -82,6 +84,7 @@ export async function getRuleSuggestions(): Promise<RuleSuggestion[]> {
     categoryId: String(s.categoryId),
     label: String(s.label ?? s.merchantKey),
     count: Number(s.count) || 0,
+    fromInstallments: !!s.fromInstallments,
   }))
 }
 

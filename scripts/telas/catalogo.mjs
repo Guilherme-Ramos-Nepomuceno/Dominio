@@ -49,6 +49,7 @@ export const PAGES = [
 // { celular: [...], desktop: [...] } quando o caminho muda com o tamanho.
 //   ["click", alvo]  sempre o primeiro que achar (alvos: ver locate() em scripts/telas.mjs)
 //   ["wait", ms]   ["press", tecla]
+// mock: { "/rota-da-api": resposta } quando a cena pede um estado que o demo não tem.
 // skip: motivo para ficar fora do quadro (aparece na lista "Fora do quadro").
 const plus = (name) => ["click", { name, visible: true }]
 const cardMenu = (item) => [["click", { name: /^Mais ações de / }], ["click", { role: "menuitem", name: item }]]
@@ -58,6 +59,10 @@ export const SCENES = [
   // Em qualquer tela
   { id: "registro-rapido", route: "/inicio", title: "Registro rápido", section: "Dia a dia", steps: [plus("Registrar")] },
   { id: "transacao-editar", route: "/inicio", title: "Editar transação", section: "Dia a dia", steps: [["click", { role: "button", in: { role: "region", name: "Transações recentes" } }]] },
+  {
+    id: "parcela-editar-todas", route: "/stats", title: "Editar só esta parcela ou todas", section: "Dia a dia",
+    steps: [["click", { text: "Notebook", visible: true }], ["click", { name: "Mercado", in: { role: "dialog", name: "Editar despesa" } }], ["click", { name: "Salvar", exact: true }]],
+  },
   // O sino não tem nome acessível: acha pelo botão de popover sem texto.
   { id: "notificacoes", route: "/inicio", title: "Notificações", section: "Dia a dia", steps: [["click", { css: 'button[aria-haspopup="dialog"]', visible: true, noText: true }]] },
   { id: "seletor-mes", route: "/inicio", title: "Escolher o mês", section: "Dia a dia", steps: [["click", { name: MONTH, visible: true }]] },
@@ -99,6 +104,14 @@ export const SCENES = [
   { id: "categorias-editar", route: "/categories", title: "Editar categoria", section: "Organização", steps: [["click", { name: /^Editar / }]] },
   { id: "categorias-historico", route: "/categories", title: "Histórico da categoria", section: "Organização", steps: [["click", { role: "heading", level: 3, name: "Mercado" }]] },
   { id: "regras-nova", route: "/rules", title: "Nova regra", section: "Organização", steps: [plus("Nova regra")] },
+  {
+    id: "regras-parcelada", route: "/rules", title: "Compra ou assinatura?", section: "Organização",
+    mock: {
+      "/categories": [{ id: "compras", name: "Compras", color: "#000", type: "EXPENSE" }],
+      "/category-rules/suggestions": [{ merchantKey: "magazine luiza", categoryId: "compras", label: "Magazine Luiza", count: 2, fromInstallments: true }],
+    },
+    steps: [["click", { name: "Virar regra" }]],
+  },
   { id: "inbox-aceitar", route: "/inbox", title: "Aceitar sugestões", section: "Dia a dia", skip: "só aparece com 2+ grupos de sugestão; depende da data do demo" },
 
   // IA

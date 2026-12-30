@@ -1,6 +1,7 @@
 // Camada de dados do app: sempre busca/grava no backend (destinne-api).
 // Não há mais persistência local — os dados vivem só no servidor.
 
+import type { PurchaseInstallments } from "./installments"
 import type { PluggyCardSuggestion } from "./pluggy-account-card"
 import type {
   Transaction,
@@ -886,9 +887,15 @@ export async function addTransaction(
   return result
 }
 
-export async function updateTransaction(id: string, updates: Partial<Transaction>): Promise<void> {
+// Parcelas da mesma compra; null = não é parcela (ou não dá para saber quais são).
+export async function getPurchaseInstallments(id: string): Promise<PurchaseInstallments | null> {
+  return (await fetchApi(`/transactions/${id}/installments`)).installments
+}
+
+// `allInstallments`: numa compra parcelada, leva o que mudou para as outras parcelas.
+export async function updateTransaction(id: string, updates: Partial<Transaction>, allInstallments = false): Promise<void> {
   assertWritable()
-  const result = await fetchApi(`/transactions/${id}`, { method: "PUT", body: JSON.stringify(mapTransactionToApi(updates)) })
+  const result = await fetchApi(`/transactions/${id}`, { method: "PUT", body: JSON.stringify({ ...mapTransactionToApi(updates), ...(allInstallments && { scope: "SERIES" }) }) })
   notifyDataChanged("transactions")
   if (updates.categoryId) emitRuleFeedback(result, updates.categoryId)
 }

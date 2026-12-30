@@ -10,6 +10,7 @@ import {
   formatAmountRange,
   ruleHitsLabel,
   validateRuleForm,
+  looksLikeSubscription,
 } from "../rules.ts"
 
 const fmt = (v: number) => `R$ ${v}`
@@ -18,10 +19,11 @@ test("mapeia regra, sugestão e conflito", () => {
   const rule = mapRule({ id: 1, merchantKey: "ifood", categoryId: "food", minAmount: "10.5", maxAmount: null, source: "MANUAL", hits: "3" })
   assert.deepEqual(rule, { id: "1", merchantKey: "ifood", categoryId: "food", minAmount: 10.5, maxAmount: null, source: "MANUAL", hits: 3 })
   assert.equal(mapRule({ id: "2", source: "x" }).source, "LEARNED")
-  assert.deepEqual(mapRuleSuggestion({ merchantKey: "ifood", categoryId: "food", label: "iFood" }), {
+  assert.deepEqual(mapRuleSuggestion({ merchantKey: "ifood", categoryId: "food", label: "iFood", fromInstallments: false }), {
     merchantKey: "ifood",
     categoryId: "food",
     label: "iFood",
+    fromInstallments: false,
   })
   assert.equal(mapRuleSuggestion(null), null)
   assert.equal(mapRuleSuggestion({ merchantKey: "x" }), null)
@@ -67,7 +69,7 @@ test("faixa de valor, usos e validação do formulário", () => {
 
 test("agrega avisos de regra de uma mesma ação", async () => {
   const { aggregateRuleFeedback, ruleFeedbackPrompt } = await import("../rules.ts")
-  const sug = (m: string, c: string) => ({ categoryId: c, suggestion: { merchantKey: m, categoryId: c, label: m.toUpperCase() }, conflict: null })
+  const sug = (m: string, c: string) => ({ categoryId: c, suggestion: { merchantKey: m, categoryId: c, label: m.toUpperCase(), fromInstallments: false }, conflict: null })
   const conf = (ruleId: string, m: string, old: string, chosen: string) => ({
     categoryId: chosen,
     suggestion: null,
@@ -99,4 +101,9 @@ test("agrega avisos de regra de uma mesma ação", async () => {
   assert.deepEqual(mixed.suggestions.map((s) => s.merchantKey), ["ifood"])
   const p = ruleFeedbackPrompt(mixed)
   assert.equal(p.kind === "batch" && p.title, "Revisar regras de 2 comerciantes?")
+})
+
+test("título que parece assinatura; o número de parcelas não decide", () => {
+  for (const t of ["Netflix", "SMARTFIT 03/12", "Seguro do carro", "Anuidade cartão", "Mensalidade escola", "Clube Livelo"]) assert.equal(looksLikeSubscription(t), true, t)
+  for (const t of ["TV Samsung 12x", "Amazon 03/12", "Maxmilhas passagem", "Magazine Luiza"]) assert.equal(looksLikeSubscription(t), false, t)
 })

@@ -6,7 +6,8 @@ import { ToastAction } from "@/components/ui/toast"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useToast } from "@/hooks/use-toast"
 import { readCategories } from "@/lib/cached-reads"
-import { createCategoryRule, updateCategoryRule } from "@/lib/rules-api"
+import { InstallmentRuleDialog } from "./installment-rule-dialog"
+import { createCategoryRule, dismissRuleSuggestion, updateCategoryRule } from "@/lib/rules-api"
 import { trackEvent } from "@/lib/events"
 import {
   aggregateRuleFeedback,
@@ -42,6 +43,8 @@ export function RulePromptListener() {
   const [categories, setCategories] = useState<Category[]>([])
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [isSaving, setIsSaving] = useState(false)
+  // "Compra ou assinatura?" de uma sugestão vinda de compra parcelada.
+  const [asking, setAsking] = useState<RuleSuggestion | null>(null)
 
   const nameOf = (cats: Category[], id: string | null | undefined) => cats.find((c) => c.id === id)?.name ?? "essa categoria"
 
@@ -85,6 +88,18 @@ export function RulePromptListener() {
 
       if (prompt.kind === "single-suggestion") {
         const { suggestion } = prompt
+        if (suggestion.fromInstallments) {
+          toast({
+            title: `“${suggestion.label}” é compra ou assinatura?`,
+            description: "Se for assinatura, os próximos já entram categorizados.",
+            action: (
+              <ToastAction altText="Responder se é compra ou assinatura" onClick={() => setAsking(suggestion)}>
+                Responder
+              </ToastAction>
+            ),
+          })
+          return
+        }
         toast({
           title: `Sempre colocar “${suggestion.label}” em ${nameOf(cats, suggestion.categoryId)}?`,
           description: "Os próximos lançamentos desse estabelecimento já entram categorizados.",
@@ -124,13 +139,16 @@ export function RulePromptListener() {
         description: "Os próximos lançamentos desses estabelecimentos já entram categorizados.",
         action: (
           <div className="flex flex-col gap-1.5 shrink-0">
-            <ToastAction altText={applyLabel} onClick={() => applyRef.current?.(feedback.suggestions, feedback.conflicts)}>
-              {applyLabel}
-            </ToastAction>
+            {/* Com compra parcelada no meio, só escolhendo uma a uma. */}
+            {!feedback.suggestions.some((s) => s.fromInstallments) && (
+              <ToastAction altText={applyLabel} onClick={() => applyRef.current?.(feedback.suggestions, feedback.conflicts)}>
+                {applyLabel}
+              </ToastAction>
+            )}
             <ToastAction
               altText="Ver detalhes das regras sugeridas"
               onClick={() => {
-                setSelected(new Set([...feedback.suggestions.map(suggestionKey), ...feedback.conflicts.map(conflictKey)]))
+                setSelected(new Set([...feedback.suggestions.filter((s) => !s.fromInstallments).map(suggestionKey), ...feedback.conflicts.map(conflictKey)]))
                 setBatch(feedback)
               }}
             >
@@ -213,6 +231,22 @@ export function RulePromptListener() {
     applyRef.current = applyRules
   })
 
+  const answerInstallment = async (answer: "subscription" | "purchase") => {
+    if (!asking) return
+    if (answer === "subscription") await applyRules([asking], [])
+    else {
+      setIsSaving(true)
+      try {
+        await dismissRuleSuggestion(asking.merchantKey)
+      } catch (error: any) {
+        toast({ title: "Não foi possível dispensar", description: error?.message, variant: "destructive" })
+      } finally {
+        setIsSaving(false)
+      }
+    }
+    setAsking(null)
+  }
+
   const applyBatch = () => {
     if (!batch) return
     applyRules(
@@ -227,6 +261,15 @@ export function RulePromptListener() {
     : 0
 
   return (
+    <>
+    <InstallmentRuleDialog
+      label={asking?.label ?? null}
+      categoryName={nameOf(categories, asking?.categoryId)}
+      isSaving={isSaving}
+      onSubscription={() => answerInstallment("subscription")}
+      onPurchase={() => answerInstallment("purchase")}
+      onClose={() => setAsking(null)}
+    />
     <Dialog open={!!batch} onOpenChange={(open) => !open && setBatch(null)}>
       <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto">
         <DialogHeader>
@@ -250,6 +293,7 @@ export function RulePromptListener() {
                 <span className="flex-1 min-w-0 text-sm">
                   <span className="font-medium">{s.label}</span>
                   <span className="text-muted-foreground"> → {nameOf(categories, s.categoryId)}</span>
+                  {s.fromInstallments && <span className="block text-xs text-muted-foreground">Compra parcelada: marque só se for assinatura.</span>}
                 </span>
               </label>
             ))}
@@ -298,5 +342,6 @@ export function RulePromptListener() {
         </div>
       </DialogContent>
     </Dialog>
+    </>
   )
 }

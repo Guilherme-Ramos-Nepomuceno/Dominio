@@ -21,6 +21,7 @@ import { formatAmountRange, ruleHitsLabel } from "@/lib/rules"
 import { useRulesViewModel } from "../hooks/use-rules-view-model"
 import { RuleFormSheet } from "./rule-form-sheet"
 import { GenericTermsSection } from "./generic-terms-section"
+import { InstallmentRuleDialog } from "@/components/rules/installment-rule-dialog"
 import { SectionTitle } from "@/app/plan/components/plan-ui"
 import { useCategoryGroups } from "@/hooks/use-category-groups"
 import { transactionIconColor } from "@/lib/plan-layout"
@@ -72,7 +73,7 @@ export function RulesView() {
                         <div className="flex-1 min-w-0">
                           <ExpandableText className="text-sm font-medium text-foreground">{suggestion.label}</ExpandableText>
                           <p className="text-xs text-muted-foreground truncate">
-                            → {categoryName(suggestion.categoryId)} · {suggestion.count} vezes
+                            → {categoryName(suggestion.categoryId)} · {suggestion.count} vezes{suggestion.fromInstallments && " · parcelada"}
                           </p>
                         </div>
                         <button
@@ -177,6 +178,15 @@ export function RulesView() {
       </div>
 
       <RuleFormSheet rule={vm.editing} categories={vm.categories} onClose={() => vm.setEditing(null)} onSave={vm.save} />
+
+      <InstallmentRuleDialog
+        label={vm.asking?.label ?? null}
+        categoryName={vm.asking ? categoryName(vm.asking.categoryId) : ""}
+        isSaving={!!vm.asking && vm.busyKey === vm.asking.merchantKey}
+        onSubscription={() => vm.answerInstallment("subscription")}
+        onPurchase={() => vm.answerInstallment("purchase")}
+        onClose={() => vm.setAsking(null)}
+      />
 
       <AlertDialog open={!!vm.deleting} onOpenChange={(open) => !open && vm.setDeleting(null)}>
         <AlertDialogContent>

@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react"
 import { cancelRecurringTransaction } from "@/lib/storage"
+import { nextOfEachSeries } from "@/lib/recurring"
 import { useToast } from "@/hooks/use-toast"
 import { useTransactionsQuery } from "@/hooks/queries"
 import type { Transaction } from "@/lib/types"
@@ -9,10 +10,6 @@ import type { Transaction } from "@/lib/types"
 // Referência estável para "ainda sem dado" — um [] novo a cada render
 // invalidaria os useMemo abaixo.
 const NO_TRANSACTIONS: Transaction[] = []
-
-// `recurrenceId` não está no tipo, mas o agrupamento abaixo sempre o tentou
-// primeiro (antes a lista era `any`) — mantido igual.
-type RecurringRow = Transaction & { recurrenceId?: string }
 
 export function useRecurringViewModel() {
     const [transactionToCancel, setTransactionToCancel] = useState<string | null>(null)
@@ -23,7 +20,7 @@ export function useRecurringViewModel() {
     // domínio e a lista se atualiza sozinha.
     const transactionsQuery = useTransactionsQuery()
     const allTransactions = transactionsQuery.data ?? NO_TRANSACTIONS
-    const transactions = useMemo<RecurringRow[]>(
+    const transactions = useMemo(
         () =>
             allTransactions
                 .filter((t) => t.status === "pending")
@@ -54,39 +51,19 @@ export function useRecurringViewModel() {
     }
 
     const recurringList = useMemo(() => {
-        const recurringMap = new Map()
-        transactions
-            .filter((t) => t.recurrence && t.recurrence !== "none" && (!t.installments || t.installments <= 1))
-            .forEach((t) => {
-                const groupKey = t.recurrenceId || t.description
-                const existing = recurringMap.get(groupKey)
-                if (!existing || new Date(t.date) < new Date(existing.date)) {
-                    recurringMap.set(groupKey, t)
-                }
-            })
-
-        return Array.from(recurringMap.values()).sort((a, b) => {
-            const freqOrder: Record<string, number> = { daily: 1, weekly: 2, monthly: 3, yearly: 4 }
-            return (freqOrder[a.recurrence] || 99) - (freqOrder[b.recurrence] || 99)
-        })
+        const freqOrder: Record<string, number> = { daily: 1, weekly: 2, monthly: 3, yearly: 4 }
+        return nextOfEachSeries(
+            transactions.filter((t) => t.recurrence && t.recurrence !== "none" && (!t.installments || t.installments <= 1)),
+        ).sort((a, b) => (freqOrder[a.recurrence] || 99) - (freqOrder[b.recurrence] || 99))
     }, [transactions])
 
-    const installmentList = useMemo(() => {
-        const installmentMap = new Map()
-        transactions
-            .filter((t) => t.installments && t.installments > 1)
-            .forEach((t) => {
-                const groupKey = t.recurrenceId || t.description
-                const existing = installmentMap.get(groupKey)
-                if (!existing || new Date(t.date) < new Date(existing.date)) {
-                    installmentMap.set(groupKey, t)
-                }
-            })
-
-        return Array.from(installmentMap.values()).sort((a, b) =>
-            new Date(a.date).getTime() - new Date(b.date).getTime()
-        )
-    }, [transactions])
+    const installmentList = useMemo(
+        () =>
+            nextOfEachSeries(transactions.filter((t) => t.installments && t.installments > 1)).sort(
+                (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+            ),
+        [transactions],
+    )
 
     const formatFrequency = (freq: string) => {
         const map: Record<string, string> = {

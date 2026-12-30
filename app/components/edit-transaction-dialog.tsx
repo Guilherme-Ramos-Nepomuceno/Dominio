@@ -4,7 +4,8 @@ import { useEffect, useState } from "react"
 import { TagIcon, Heart, ArrowLeft, ArrowRight } from "@phosphor-icons/react"
 import { cn } from "@/lib/utils"
 import { formatCurrencyInput, parseCurrencyInput } from "@/lib/date-utils"
-import { updateTransaction, moveTransactionInvoice } from "@/lib/storage"
+import { getPurchaseInstallments, updateTransaction, moveTransactionInvoice } from "@/lib/storage"
+import { mayBeInstallment, seriesQuestion } from "@/lib/installments"
 import { useCardsQuery, useCategoriesQuery } from "@/hooks/queries"
 import type { Category, Transaction, Card, PaymentMethod } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
@@ -40,8 +41,11 @@ export function EditTransactionDialog({ transaction, onClose, onSaved }: EditTra
   const [isCasal, setIsCasal] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | "">("")
   const [isSaving, setIsSaving] = useState(false)
+  // Compra parcelada: a pergunta "só esta ou todas?" no lugar do formulário.
+  const [question, setQuestion] = useState<ReturnType<typeof seriesQuestion>>(null)
 
   useEffect(() => {
+    setQuestion(null)
     if (!transaction) return
     setDescription(transaction.description)
     setAmount(formatCurrencyInput(Math.round(transaction.amount * 100).toString()))
@@ -69,7 +73,8 @@ export function EditTransactionDialog({ transaction, onClose, onSaved }: EditTra
     setAmount(formatCurrencyInput(onlyNumbers))
   }
 
-  const handleSubmit = async () => {
+  // Sem `scope`, pergunta antes se for parcela de uma compra.
+  const handleSubmit = async (scope?: "one" | "all") => {
     const numAmount = parseCurrencyInput(amount)
     // Categoria é opcional: sem ela, a transação continua em "A classificar".
     if (!description.trim() || isNaN(numAmount) || numAmount <= 0 || !date) {
@@ -85,19 +90,27 @@ export function EditTransactionDialog({ transaction, onClose, onSaved }: EditTra
     const [year, month, day] = date.split("-").map(Number)
     const dateObj = new Date(year, month - 1, day, 12, 0, 0)
 
+    // "Sem categoria" envia null — a transação volta para "A classificar".
+    const shared = {
+      description: description.trim(),
+      amount: numAmount,
+      categoryId: categoryId || null,
+      isCasal: transaction.type === "expense" ? isCasal : undefined,
+    }
+
     setIsSaving(true)
     try {
+      if (!scope && mayBeInstallment(transaction)) {
+        const ask = seriesQuestion(transaction, shared, await getPurchaseInstallments(transaction.id))
+        if (ask) return setQuestion(ask)
+      }
       await updateTransaction(transaction.id, {
-        description: description.trim(),
-        amount: numAmount,
-        // "Sem categoria" envia null — a transação volta para "A classificar".
-        categoryId: categoryId || null,
+        ...shared,
         ...(isRefund ? { refundCategoryId: refundCategoryId || null } : {}),
         date: dateObj.toISOString(),
-        isCasal: transaction.type === "expense" ? isCasal : undefined,
         paymentMethod: isComboCard ? (paymentMethod as PaymentMethod) : undefined,
-      })
-      toast({ title: "Lançamento atualizado", variant: "success" })
+      }, scope === "all")
+      toast({ title: scope === "all" ? "Parcelas atualizadas" : "Lançamento atualizado", variant: "success" })
       onSaved()
       onClose()
     } catch (error: any) {
@@ -141,6 +154,36 @@ export function EditTransactionDialog({ transaction, onClose, onSaved }: EditTra
 
   const isExpense = transaction.type === "expense"
   const keepAutoBadge = isAutoCategorized(transaction) && categoryId === transaction.categoryId
+
+  if (question) {
+    return (
+      <FormSheet title="Compra parcelada" onClose={() => !isSaving && setQuestion(null)}>
+        <div className="space-y-5">
+          <p className="text-xl font-semibold text-foreground">Mudar só esta parcela ou todas?</p>
+          <div className="space-y-2">
+            {([
+              ["one", question.one, "As outras parcelas ficam como estão."],
+              ["all", question.all, question.allHint],
+            ] as const).map(([scope, title, hint]) => (
+              <button
+                key={scope}
+                type="button"
+                disabled={isSaving}
+                onClick={() => handleSubmit(scope)}
+                className="w-full rounded-2xl border border-border p-4 text-left transition-colors hover:bg-muted/50 disabled:opacity-50"
+              >
+                <span className="block text-sm font-semibold text-foreground">{title}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" disabled={isSaving} onClick={() => setQuestion(null)} className="text-sm font-medium text-muted-foreground hover:text-foreground">
+            Voltar à edição
+          </button>
+        </div>
+      </FormSheet>
+    )
+  }
 
   return (
     <FormSheet
