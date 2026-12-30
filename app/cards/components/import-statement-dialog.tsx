@@ -162,7 +162,8 @@ export function ImportStatementDialog({ card, onClose, onImported }: ImportState
     // Categorias não têm cor própria na interface — mesma cor fixa usada em
     // app/categories/add-category-dialog.tsx.
     const created = await addCategory({ name, color: DEFAULT_CATEGORY_COLOR, type, icon })
-    setCategories((prev) => [...prev, created])
+    if (created.reused) toast({ title: `Você já tem ${created.name}`, description: "Usei a categoria que já existia." })
+    setCategories((prev) => [...prev.filter((c) => c.id !== created.id), created])
     return created
   }
 

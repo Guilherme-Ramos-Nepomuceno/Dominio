@@ -32,7 +32,8 @@ O controlador calcula:
 
 1. **Integridade Referencial**: Não é permitido excluir categorias que possuem transações vinculadas. O sistema alerta o usuário.
 2. **Separação de Tipo**: Categorias são estritamente `income` ou `expense`.
-3. **Persistência**: Dados salvos em `localStorage` via `categories`.
+3. **Nome único por tipo**: criar com um nome que já existe usa a categoria existente, e as repetidas antigas podem ser juntadas ([ADR-041](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/041-nome-de-categoria-repetido.md)).
+4. **Persistência**: Dados salvos em `localStorage` via `categories`.
 
 ## API / Events
 

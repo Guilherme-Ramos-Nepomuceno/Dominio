@@ -60,6 +60,7 @@ export const queryKeys = {
   memberMonthData: (memberId: string, year: number, month: number) => ["month-data", accountScope(), "member", memberId, year, month] as const,
 
   rules: () => ["rules", accountScope(), "list"] as const,
+  duplicateCategories: () => ["categories", accountScope(), "duplicates"] as const,
   ruleSuggestions: () => ["rules", accountScope(), "suggestions"] as const,
   pluggyCategoryMap: () => ["rules", accountScope(), "pluggy-map"] as const,
   genericTerms: () => ["rules", accountScope(), "generic-terms"] as const,

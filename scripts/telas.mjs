@@ -152,6 +152,11 @@ async function captureVariant(browser, variant, items, session) {
     // visitas. Padrão: tudo visto. Cena com `guide` mostra o tour dela.
     const lane = { guide: GUIDE_DONE }
     await context.route(`${API}/guide*`, (route) => route.fulfill({ json: lane.guide }))
+    // Cena com `mock` ({ "/rota": resposta }): estado que o demo não tem.
+    await context.route(
+      (url) => url.href.startsWith(API) && !!lane.mock?.[url.pathname],
+      (route) => (route.request().method() === "GET" ? route.fulfill({ json: lane.mock[new URL(route.request().url()).pathname] }) : route.fallback()),
+    )
     const page = await context.newPage()
     page.lane = lane
     trackRequests(page)
@@ -173,6 +178,7 @@ async function captureVariant(browser, variant, items, session) {
     const { page } = item.public ? lanes.public : lanes.app
     page.errors = []
     page.lane.guide = item.guide ?? GUIDE_DONE
+    page.lane.mock = item.mock
     const file = shotName(item.id, variant)
     const entry = { file }
     try {

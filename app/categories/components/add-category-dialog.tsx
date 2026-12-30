@@ -2,6 +2,7 @@
 
 import { addCategory } from "@/lib/storage"
 import { moveCategoryToGroup } from "@/lib/planning-api"
+import { toast } from "@/hooks/use-toast"
 import { CategoryFormSheet } from "./category-form-sheet"
 import { DEFAULT_CATEGORY_COLOR } from "./category-icons"
 
@@ -22,6 +23,10 @@ export function AddCategoryDialog({ isOpen, onClose, onSuccess }: AddCategoryDia
       onClose={onClose}
       onSubmit={async ({ name, type, icon, groupId }) => {
         const created = await addCategory({ name, type, icon, color: DEFAULT_CATEGORY_COLOR })
+        if (created.reused) {
+          toast({ title: `Você já tem a categoria ${created.name}`, description: "Nenhuma categoria nova foi criada." })
+          return
+        }
         // Grupo escolhido: move para ele (sem escolha, a API já decidiu pelo nome).
         if (groupId) await moveCategoryToGroup(created.id, groupId)
         onSuccess()

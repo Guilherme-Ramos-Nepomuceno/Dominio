@@ -13,6 +13,7 @@ import { CategoryItem } from "./category-item"
 import { AddCategoryDialog } from "./add-category-dialog"
 import { EditCategoryDialog } from "./edit-category-dialog"
 import { CategoryHistoryDialog } from "./category-history-dialog"
+import { DuplicateCategoriesSection } from "./duplicate-categories-section"
 import { SkeletonSection } from "@/components/ui/loading-skeletons"
 import { cn } from "@/lib/utils"
 import type { Category } from "@/lib/types"
@@ -130,6 +131,8 @@ export function CategoriesView() {
                     </>
                 ) : (
                     <>
+                        <DuplicateCategoriesSection />
+
                         {(filter === "all" || filter === "expense") &&
                             expenseSections.map((section) => (
                                 <section key={section.key} aria-labelledby={`cat-${section.key}`}>

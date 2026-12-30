@@ -5,6 +5,7 @@ import { queryKeys } from "@/lib/query-client"
 import {
   getCards,
   getCategories,
+  getDuplicateCategories,
   getGoals,
   getInbox,
   getInboxCount,
@@ -115,6 +116,10 @@ export function useWinsQuery(year: number, month: number, date?: string, opts: O
 
 export function useClosingSummaryQuery(year: number, month: number, opts: Opts = {}) {
   return useQuery({ queryKey: queryKeys.closingSummary(year, month), queryFn: () => getClosingSummary(year, month), ...opts })
+}
+
+export function useDuplicateCategoriesQuery(opts: Opts = {}) {
+  return useQuery({ queryKey: queryKeys.duplicateCategories(), queryFn: getDuplicateCategories, ...opts })
 }
 
 export function useCategoryGroupsQuery(opts: Opts = {}) {

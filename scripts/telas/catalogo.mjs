@@ -49,10 +49,18 @@ export const PAGES = [
 // { celular: [...], desktop: [...] } quando o caminho muda com o tamanho.
 //   ["click", alvo]  sempre o primeiro que achar (alvos: ver locate() em scripts/telas.mjs)
 //   ["wait", ms]   ["press", tecla]
+// mock: { "/rota-da-api": resposta } quando a cena pede um estado que o demo não tem.
 // skip: motivo para ficar fora do quadro (aparece na lista "Fora do quadro").
 const plus = (name) => ["click", { name, visible: true }]
 const cardMenu = (item) => [["click", { name: /^Mais ações de / }], ["click", { role: "menuitem", name: item }]]
 const MONTH = /^(Janeiro|Fevereiro|Março|Abril|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro)/
+
+const DUPLICATES = {
+  "/categories/duplicates": [
+    { categories: [{ id: "a", name: "Mercado", transactionCount: 42 }, { id: "b", name: "mercado", transactionCount: 3 }] },
+    { categories: [{ id: "c", name: "Pet", transactionCount: 5 }, { id: "d", name: "PET", transactionCount: 1 }] },
+  ],
+}
 
 export const SCENES = [
   // Em qualquer tela
@@ -97,6 +105,8 @@ export const SCENES = [
   // Organização
   { id: "categorias-nova", route: "/categories", title: "Nova categoria", section: "Organização", steps: [plus("Nova categoria")] },
   { id: "categorias-editar", route: "/categories", title: "Editar categoria", section: "Organização", steps: [["click", { name: /^Editar / }]] },
+  { id: "categorias-repetidas", route: "/categories", title: "Categorias repetidas", section: "Organização", mock: DUPLICATES, steps: [["wait", 300]] },
+  { id: "categorias-juntar", route: "/categories", title: "Juntar categorias repetidas", section: "Organização", mock: DUPLICATES, steps: [["click", { name: "Juntar", exact: true }]] },
   { id: "categorias-historico", route: "/categories", title: "Histórico da categoria", section: "Organização", steps: [["click", { role: "heading", level: 3, name: "Mercado" }]] },
   { id: "regras-nova", route: "/rules", title: "Nova regra", section: "Organização", steps: [plus("Nova regra")] },
   { id: "inbox-aceitar", route: "/inbox", title: "Aceitar sugestões", section: "Dia a dia", skip: "só aparece com 2+ grupos de sugestão; depende da data do demo" },
