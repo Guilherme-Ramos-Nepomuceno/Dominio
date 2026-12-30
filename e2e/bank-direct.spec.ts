@@ -28,8 +28,26 @@ test.describe("Banco sem conexão", () => {
     await expect(page.getByLabel("clientId da Pluggy")).toHaveCount(0)
 
     await page.getByRole("button", { name: "Conectar com minha credencial" }).click()
-    await expect(page.getByRole("list", { name: "Como funciona" })).toContainText("meu.pluggy.ai")
+    await expect(page.getByRole("list", { name: "Como funciona" })).toContainText("Pluggy Passport")
     await expect(page.getByLabel("clientId da Pluggy")).toBeVisible()
-    await expect(page.getByRole("button", { name: "Conectar banco" })).toBeDisabled()
+    const connect = page.getByRole("button", { name: "Conectar banco" })
+    await expect(connect).toBeDisabled()
+
+    // Só as chaves não bastam: o banco entra pelo itemId.
+    await page.getByLabel("clientId da Pluggy").fill("1a2b3c4d-1a2b-4c3d-8e9f-1a2b3c4d5e6f")
+    await page.getByLabel("clientSecret da Pluggy").fill("AbCdEfGhIjKlMnOpQrStUvWxYz0123456789")
+    await expect(connect).toBeDisabled()
+    await page.getByLabel("itemId do banco na Pluggy").fill("9f8e7d6c-1a2b-4c3d-8e9f-1a2b3c4d5e6f")
+    await expect(connect).toBeEnabled()
+  })
+  test("chaves salvas sem banco pedem o banco, em vez de dizer que está em dia", async ({ page, request }) => {
+    const account = await createAccount(request)
+    sql(`INSERT INTO "PluggyConnection" (id, "userId", "clientIdCiphertext", "clientSecretCiphertext", "updatedAt") VALUES (${q(`e2e-${account.id}`)}, ${q(account.id)}, 'x', 'x', now())`)
+    await login(page, account)
+    await page.goto("/bank-sync")
+
+    await expect(page.getByText("Falta conectar o banco")).toBeVisible()
+    await expect(page.getByText("Extrato em dia")).toHaveCount(0)
+    await expect(page.getByLabel("itemId do banco na Pluggy")).toBeVisible()
   })
 })

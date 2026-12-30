@@ -30,7 +30,7 @@ import { useIsDemo } from "@/hooks/use-is-demo"
 import { useBankDirectInterest } from "../hooks/use-bank-direct-interest"
 import { PluggyCategoryMapSection } from "./pluggy-category-map-section"
 import { AppSelect } from "@/components/ui/app-select"
-import { checkPluggyCredentials, normalizePluggyCredential } from "@/lib/pluggy-credentials"
+import { checkPluggyCredentials, checkPluggyItemId, normalizePluggyCredential } from "@/lib/pluggy-credentials"
 import type { PluggyItemStatus } from "@/lib/storage"
 import { healthLine, canReconnect, needsAction, healthDetails } from "@/lib/pluggy-health"
 import {
@@ -96,8 +96,6 @@ export function BankSyncView() {
   // Banco que a pessoa pediu pra desconectar (confirmação aberta).
   const [itemToRemove, setItemToRemove] = useState<{ id: string; label: string } | null>(null)
   const [showAddItem, setShowAddItem] = useState(false)
-  // Colar o itemId à mão: alternativa ao widget (ex: widget bloqueado).
-  const [showManualItemId, setShowManualItemId] = useState(false)
   const [showCredentials, setShowCredentials] = useState(false)
   const [addCardForAccount, setAddCardForAccount] = useState<{ itemId: string; pluggyAccountId: string } | null>(null)
   const [mappingDraft, setMappingDraft] = useState<Record<string, { cardId: string; paymentMethod: PaymentMethod | "" }>>({})
@@ -632,65 +630,94 @@ export function BankSyncView() {
   const uncategorizedInSelected = visibleBankRows.filter((r) => r.include && isConfirmable(r) && !isDone(r)).length
   const hasBothSides = !!selectedBank && selectedBank.debit.total > 0 && selectedBank.credit.total > 0
 
-  // Banco recém-conectado pelo widget: já abre ele, no passo de ligar as contas.
+  // Banco recém-conectado: já abre ele, no passo de ligar as contas.
   const openConnectedItem = (item: PluggyItemStatus) => {
     setShowAddItem(false)
+    setNewItemId("")
+    setNewItemSyncFrom("")
     setExpandedItemId(item.id)
     vm.loadAccountsForItem(item.id)
   }
 
   const credentialsCheck = checkPluggyCredentials(clientId, clientSecret)
-  const isBusyConnecting = vm.isSavingCredentials || vm.isConnectingBank
-  const credentialsForm = (
-    <div className="space-y-3">
-      <div className="grid sm:grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <input
-            type="text"
-            value={clientId}
-            onChange={(e) => setClientId(e.target.value)}
-            placeholder="clientId"
-            aria-label="clientId da Pluggy"
-            aria-invalid={!!credentialsCheck.clientIdError}
-            aria-describedby={credentialsCheck.clientIdError ? "pluggy-client-id-error" : undefined}
-            autoComplete="off"
-            spellCheck={false}
-            className={cn(fieldClass, credentialsCheck.clientIdError && "border-destructive")}
-          />
-          {credentialsCheck.clientIdError && (
-            <p id="pluggy-client-id-error" className="text-xs text-destructive">
-              {credentialsCheck.clientIdError}
-            </p>
-          )}
-        </div>
-        <div className="space-y-1">
-          <input
-            type="password"
-            value={clientSecret}
-            onChange={(e) => setClientSecret(e.target.value)}
-            placeholder="clientSecret"
-            aria-label="clientSecret da Pluggy"
-            aria-invalid={!!credentialsCheck.clientSecretError}
-            aria-describedby={credentialsCheck.clientSecretError ? "pluggy-client-secret-error" : undefined}
-            autoComplete="off"
-            spellCheck={false}
-            className={cn(fieldClass, credentialsCheck.clientSecretError && "border-destructive")}
-          />
-          {credentialsCheck.clientSecretError && (
-            <p id="pluggy-client-secret-error" className="text-xs text-destructive">
-              {credentialsCheck.clientSecretError}
-            </p>
-          )}
-        </div>
+  const itemIdCheck = checkPluggyItemId(newItemId, clientId)
+  const isBusyConnecting = vm.isSavingCredentials || vm.isAddingItem || vm.isConnectingBank
+
+  // Os campos somem da memória da tela assim que as chaves são salvas. O itemId
+  // fica: se o banco não entrar, a pessoa corrige só ele em "Bancos conectados".
+  const submitCredentials = async (pluggyItemId?: string) => {
+    const saved = await vm.saveCredentials(normalizePluggyCredential(clientId), normalizePluggyCredential(clientSecret), {
+      pluggyItemId,
+      onConnected: openConnectedItem,
+    })
+    if (!saved) return
+    setClientId("")
+    setClientSecret("")
+    setShowCredentials(false)
+  }
+
+  const itemIdField = (
+    <div className="space-y-1">
+      <input
+        type="text"
+        value={newItemId}
+        onChange={(e) => setNewItemId(e.target.value)}
+        placeholder="itemId do banco"
+        aria-label="itemId do banco na Pluggy"
+        aria-invalid={!!itemIdCheck.error}
+        aria-describedby={itemIdCheck.error ? "pluggy-item-id-error" : undefined}
+        autoComplete="off"
+        spellCheck={false}
+        className={cn(fieldClass, itemIdCheck.error && "border-destructive")}
+      />
+      {itemIdCheck.error && (
+        <p id="pluggy-item-id-error" className="text-xs text-destructive">
+          {itemIdCheck.error}
+        </p>
+      )}
+    </div>
+  )
+
+  const credentialsFields = (
+    <div className="grid sm:grid-cols-2 gap-3">
+      <div className="space-y-1">
+        <input
+          type="text"
+          value={clientId}
+          onChange={(e) => setClientId(e.target.value)}
+          placeholder="clientId"
+          aria-label="clientId da Pluggy"
+          aria-invalid={!!credentialsCheck.clientIdError}
+          aria-describedby={credentialsCheck.clientIdError ? "pluggy-client-id-error" : undefined}
+          autoComplete="off"
+          spellCheck={false}
+          className={cn(fieldClass, credentialsCheck.clientIdError && "border-destructive")}
+        />
+        {credentialsCheck.clientIdError && (
+          <p id="pluggy-client-id-error" className="text-xs text-destructive">
+            {credentialsCheck.clientIdError}
+          </p>
+        )}
       </div>
-      <button
-        type="button"
-        disabled={!credentialsCheck.ready || isBusyConnecting}
-        onClick={() => vm.saveCredentials(normalizePluggyCredential(clientId), normalizePluggyCredential(clientSecret), openConnectedItem)}
-        className="flex h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-background hover:bg-primary/90 transition-colors disabled:opacity-50"
-      >
-        {vm.isSavingCredentials ? "Conferindo..." : vm.isConnectingBank ? "Abrindo a Pluggy..." : "Conectar banco"}
-      </button>
+      <div className="space-y-1">
+        <input
+          type="password"
+          value={clientSecret}
+          onChange={(e) => setClientSecret(e.target.value)}
+          placeholder="clientSecret"
+          aria-label="clientSecret da Pluggy"
+          aria-invalid={!!credentialsCheck.clientSecretError}
+          aria-describedby={credentialsCheck.clientSecretError ? "pluggy-client-secret-error" : undefined}
+          autoComplete="off"
+          spellCheck={false}
+          className={cn(fieldClass, credentialsCheck.clientSecretError && "border-destructive")}
+        />
+        {credentialsCheck.clientSecretError && (
+          <p id="pluggy-client-secret-error" className="text-xs text-destructive">
+            {credentialsCheck.clientSecretError}
+          </p>
+        )}
+      </div>
     </div>
   )
 
@@ -836,23 +863,27 @@ export function BankSyncView() {
                 <ol className="space-y-4" aria-label="Como funciona">
                   {[
                     <>
-                      Crie sua conta gratuita em{" "}
-                      <a href="https://meu.pluggy.ai" target="_blank" rel="noreferrer" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
-                        meu.pluggy.ai
+                      Entre no{" "}
+                      <a href="https://passport.pluggy.ai" target="_blank" rel="noreferrer" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
+                        Pluggy Passport
                       </a>{" "}
-                      e conecte seus bancos lá.
+                      (o antigo MeuPluggy) e conecte seus bancos lá.
                     </>,
                     <>
-                      Entre em{" "}
-                      <a href="https://dashboard.pluggy.ai" target="_blank" rel="noreferrer" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
-                        dashboard.pluggy.ai
-                      </a>{" "}
-                      com a mesma conta, abra <span className="font-medium text-foreground">Applications</span>, entre na sua aplicação e copie o{" "}
-                      <span className="font-medium text-foreground">clientId</span> e o <span className="font-medium text-foreground">clientSecret</span>.
+                      Abra{" "}
+                      <a href="https://passport.pluggy.ai/en/acesso-api" target="_blank" rel="noreferrer" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
+                        Acesso via API
+                      </a>
+                      , escolha os bancos que quer trazer e crie o acesso. Copie o <span className="font-medium text-foreground">clientId</span> e o{" "}
+                      <span className="font-medium text-foreground">clientSecret</span>, que só aparece uma vez.
                     </>,
                     <>
-                      Cole os dois aqui e toque em <span className="font-medium text-foreground">Conectar banco</span>. A janela da Pluggy abre: entre com o MeuPluggy e
-                      escolha o banco. O resto o app faz sozinho.
+                      Em <span className="font-medium text-foreground">Conexões na API</span>, espere o banco ficar{" "}
+                      <span className="font-medium text-foreground">Disponível na API</span> e copie o <span className="font-medium text-foreground">itemId</span>{" "}
+                      que fica abaixo do nome dele.
+                    </>,
+                    <>
+                      Cole os três aqui e toque em <span className="font-medium text-foreground">Conectar banco</span>.
                     </>,
                   ].map((step, i) => (
                     <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
@@ -861,9 +892,20 @@ export function BankSyncView() {
                     </li>
                   ))}
                 </ol>
-                {credentialsForm}
+                <div className="space-y-3">
+                  {credentialsFields}
+                  {itemIdField}
+                  <button
+                    type="button"
+                    disabled={!credentialsCheck.ready || !itemIdCheck.ready || isBusyConnecting}
+                    onClick={() => submitCredentials(normalizePluggyCredential(newItemId))}
+                    className="flex h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-background hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  >
+                    {vm.isSavingCredentials ? "Conferindo..." : vm.isAddingItem ? "Conectando..." : "Conectar banco"}
+                  </button>
+                </div>
                 <p className="text-xs text-muted-foreground">
-                  Cada pessoa usa a própria conta da Pluggy. Com mais de um banco no MeuPluggy, conecte um de cada vez.
+                  Cada pessoa usa a própria conta da Pluggy. Cada banco tem o seu itemId: conecte o primeiro agora e os outros depois, em Adicionar banco.
                 </p>
               </div>
             )}
@@ -881,13 +923,15 @@ export function BankSyncView() {
           <section aria-labelledby="sync-hero-label" className="space-y-4">
             <div>
               <p id="sync-hero-label" className="text-sm text-muted-foreground">
-                {toReview > 0 ? "Para revisar" : "Extrato em dia"}
+                {toReview > 0 ? "Para revisar" : items.length === 0 ? "Nenhum banco conectado" : "Extrato em dia"}
               </p>
               {toReview > 0 ? (
                 <p className="mt-1 text-5xl font-semibold tracking-tight leading-none tabular-nums text-foreground">
                   {toReview}
                   <span className="ml-2 text-xl font-medium text-muted-foreground">{toReview === 1 ? "lançamento" : "lançamentos"}</span>
                 </p>
+              ) : items.length === 0 ? (
+                <p className="mt-1 text-2xl font-semibold text-foreground">Falta conectar o banco</p>
               ) : (
                 <p className="mt-1 flex items-center gap-2 text-2xl font-semibold text-foreground">
                   <CheckCircle size={24} weight="fill" className="text-positive-ink" aria-hidden />
@@ -909,15 +953,7 @@ export function BankSyncView() {
                 {vm.isSyncing ? "Sincronizando..." : "Sincronizar agora"}
               </button>
             ) : items.length === 0 ? (
-              <button
-                type="button"
-                onClick={() => vm.connectBank(undefined, openConnectedItem)}
-                disabled={vm.isConnectingBank || vm.isAddingItem}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-background hover:bg-primary/90 transition-colors disabled:opacity-60"
-              >
-                <Plus size={16} weight="bold" />
-                {vm.isConnectingBank ? "Abrindo a Pluggy..." : "Conectar banco"}
-              </button>
+              <p className="text-sm text-muted-foreground">Suas chaves estão salvas. Falta o itemId do banco, em Bancos conectados.</p>
             ) : (
               <p className="text-sm text-muted-foreground">Ligue as contas do banco aos seus cartões (em Bancos conectados) para sincronizar.</p>
             )}
@@ -1259,64 +1295,40 @@ export function BankSyncView() {
               })}
 
               <li className="py-3.5">
-                {showAddItem ? (
+                {showAddItem || items.length === 0 ? (
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs text-muted-foreground">Sincronizar a partir de (opcional)</span>
                       <MonthYearPicker value={newItemSyncFrom} onChange={setNewItemSyncFrom} className="w-44 py-1 text-xs" />
                     </div>
                     <p className="text-[11px] text-muted-foreground">Em branco, a primeira sincronização traz todo o histórico disponível (até 12 meses).</p>
+                    {itemIdField}
+                    <p className="text-[11px] text-muted-foreground">
+                      O itemId fica no{" "}
+                      <a href="https://passport.pluggy.ai/en/acesso-api" target="_blank" rel="noreferrer" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4">
+                        Pluggy Passport
+                      </a>
+                      , em Acesso via API, abaixo do nome do banco.
+                    </p>
                     <button
                       type="button"
-                      disabled={vm.isConnectingBank || vm.isAddingItem}
-                      onClick={() => {
-                        const syncFrom = newItemSyncFrom ? `${newItemSyncFrom}-01` : undefined
-                        vm.connectBank(syncFrom, (item) => {
-                          setNewItemSyncFrom("")
-                          openConnectedItem(item)
-                        })
+                      disabled={!itemIdCheck.ready || isBusyConnecting}
+                      onClick={async () => {
+                        const item = await vm.addItem(normalizePluggyCredential(newItemId), newItemSyncFrom ? `${newItemSyncFrom}-01` : undefined)
+                        if (item) openConnectedItem(item)
                       }}
                       className="flex h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-background hover:bg-primary/90 transition-colors disabled:opacity-50"
                     >
-                      {vm.isConnectingBank ? "Abrindo a Pluggy..." : "Conectar pelo MeuPluggy"}
+                      {vm.isAddingItem ? "Conectando..." : "Conectar banco"}
                     </button>
-
-                    {showManualItemId ? (
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={newItemId}
-                          onChange={(e) => setNewItemId(e.target.value)}
-                          placeholder="itemId do dashboard.pluggy.ai"
-                          aria-label="itemId da Pluggy"
-                          autoFocus
-                          className={cn(fieldClass, "flex-1 min-w-0")}
-                        />
-                        <button
-                          type="button"
-                          disabled={!newItemId.trim() || vm.isAddingItem}
-                          onClick={async () => {
-                            const item = await vm.addItem(newItemId.trim(), newItemSyncFrom ? `${newItemSyncFrom}-01` : undefined)
-                            if (!item) return
-                            setNewItemId("")
-                            setNewItemSyncFrom("")
-                            setShowManualItemId(false)
-                            openConnectedItem(item)
-                          }}
-                          className="shrink-0 rounded-full border border-border px-4 text-sm font-semibold text-foreground hover:bg-muted transition-colors disabled:opacity-50"
-                        >
-                          Adicionar
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setShowManualItemId(true)}
-                        className="text-xs font-medium text-muted-foreground underline decoration-muted-foreground/30 underline-offset-4 hover:text-foreground"
-                      >
-                        Tenho o itemId do dashboard
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      disabled={isBusyConnecting}
+                      onClick={() => vm.connectBank(newItemSyncFrom ? `${newItemSyncFrom}-01` : undefined, openConnectedItem)}
+                      className="text-xs font-medium text-muted-foreground underline decoration-muted-foreground/30 underline-offset-4 hover:text-foreground disabled:opacity-50"
+                    >
+                      {vm.isConnectingBank ? "Abrindo a Pluggy..." : "Não tenho o itemId, abrir a janela da Pluggy"}
+                    </button>
                   </div>
                 ) : (
                   <button
@@ -1366,9 +1378,21 @@ export function BankSyncView() {
             <p className="text-xs text-muted-foreground">
               {vm.connection?.webhookActive
                 ? "Avisos automáticos ligados: quando o banco atualiza (cerca de uma vez por dia), o app sincroniza sozinho e avisa se tiver algo para revisar."
-                : "O app sincroniza quando você abre. Os avisos automáticos ligam sozinhos na próxima sincronização."}
+                : "O app sincroniza quando você abre."}
             </p>
-            {showCredentials && credentialsForm}
+            {showCredentials && (
+              <div className="space-y-3">
+                {credentialsFields}
+                <button
+                  type="button"
+                  disabled={!credentialsCheck.ready || isBusyConnecting}
+                  onClick={() => submitCredentials()}
+                  className="flex h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-background hover:bg-primary/90 transition-colors disabled:opacity-50"
+                >
+                  {vm.isSavingCredentials ? "Conferindo..." : "Salvar chaves"}
+                </button>
+              </div>
+            )}
           </section>
         </div>
       )}

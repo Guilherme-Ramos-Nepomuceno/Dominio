@@ -13,6 +13,23 @@ export function normalizePluggyCredential(value: string): string {
   return value.trim().replace(/^["'`]+|["'`]+$/g, "").trim()
 }
 
+export interface PluggyItemIdCheck {
+  error: string | null
+  ready: boolean
+}
+
+// O itemId identifica um banco e também é um UUID: o engano comum é colar o
+// clientId no lugar dele.
+export function checkPluggyItemId(rawItemId: string, rawClientId = ""): PluggyItemIdCheck {
+  const itemId = normalizePluggyCredential(rawItemId)
+  if (!itemId) return { error: null, ready: false }
+  if (!UUID.test(itemId)) return { error: "O itemId tem o formato 1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f. Cole um por vez.", ready: false }
+  if (itemId.toLowerCase() === normalizePluggyCredential(rawClientId).toLowerCase()) {
+    return { error: "É o mesmo valor do clientId. Copie o itemId que fica abaixo do nome do banco.", ready: false }
+  }
+  return { error: null, ready: true }
+}
+
 export interface PluggyCredentialsCheck {
   clientIdError: string | null
   clientSecretError: string | null
