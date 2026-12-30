@@ -59,6 +59,10 @@ export const SCENES = [
   // Em qualquer tela
   { id: "registro-rapido", route: "/inicio", title: "Registro rápido", section: "Dia a dia", steps: [plus("Registrar")] },
   { id: "transacao-editar", route: "/inicio", title: "Editar transação", section: "Dia a dia", steps: [["click", { role: "button", in: { role: "region", name: "Transações recentes" } }]] },
+  {
+    id: "parcela-editar-todas", route: "/stats", title: "Editar só esta parcela ou todas", section: "Dia a dia",
+    steps: [["click", { text: "Notebook", visible: true }], ["click", { name: "Mercado", in: { role: "dialog", name: "Editar despesa" } }], ["click", { name: "Salvar", exact: true }]],
+  },
   // O sino não tem nome acessível: acha pelo botão de popover sem texto.
   { id: "notificacoes", route: "/inicio", title: "Notificações", section: "Dia a dia", steps: [["click", { css: 'button[aria-haspopup="dialog"]', visible: true, noText: true }]] },
   { id: "seletor-mes", route: "/inicio", title: "Escolher o mês", section: "Dia a dia", steps: [["click", { name: MONTH, visible: true }]] },
