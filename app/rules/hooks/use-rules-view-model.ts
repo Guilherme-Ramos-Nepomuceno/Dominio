@@ -3,7 +3,8 @@
 import { useCallback, useMemo, useState } from "react"
 import { useAccount } from "@/components/account/account-context"
 import { createCategoryRule, deleteCategoryRule, dismissRuleSuggestion, updateCategoryRule, type RuleSuggestion } from "@/lib/rules-api"
-import { validateRuleForm, type CategoryRule, type RuleFormInput } from "@/lib/rules"
+import { INVOICE_PAYMENT_NAME, NEW_INVOICE_PAYMENT, validateRuleForm, type CategoryRule, type RuleFormInput } from "@/lib/rules"
+import { ensureSystemCategory } from "@/lib/storage"
 import { trackEvent } from "@/lib/events"
 import type { Category } from "@/lib/types"
 import { toast } from "@/hooks/use-toast"
@@ -22,8 +23,7 @@ export function useRulesViewModel() {
   // Sem sugestões a tela ainda funciona (erro aqui vira lista vazia).
   const suggestionsQuery = useRuleSuggestionsQuery()
   const rules = rulesQuery.data ?? NO_RULES
-  const allCategories = categoriesQuery.data ?? NO_CATEGORIES
-  const categories = useMemo(() => allCategories.filter((c) => !c.excludedFromTotals), [allCategories])
+  const categories = categoriesQuery.data ?? NO_CATEGORIES
   const isLoading = rulesQuery.isPending || categoriesQuery.isPending || suggestionsQuery.isPending
   // Só é erro de tela quando não há nada para mostrar — falha numa
   // revalidação em segundo plano mantém o que já estava carregado.
@@ -63,10 +63,14 @@ export function useRulesViewModel() {
       if (error) return error
       try {
         const range = { minAmount: input.minAmount, maxAmount: input.maxAmount }
+        const categoryId =
+          input.categoryId === NEW_INVOICE_PAYMENT
+            ? await ensureSystemCategory(INVOICE_PAYMENT_NAME, "expense", "#3b82f6", "Receipt", true)
+            : input.categoryId
         if (existing) {
-          await updateCategoryRule(existing.id, { categoryId: input.categoryId, ...range })
+          await updateCategoryRule(existing.id, { categoryId, ...range })
         } else {
-          await createCategoryRule({ description: input.description.trim(), categoryId: input.categoryId, ...range, source: "MANUAL" })
+          await createCategoryRule({ description: input.description.trim(), categoryId, ...range, source: "MANUAL" })
           trackEvent("rule_created", { origin: "manual", hasRange: input.minAmount !== null || input.maxAmount !== null })
         }
         return null

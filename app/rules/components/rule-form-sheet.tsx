@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { FormSheet, SheetPrimaryButton } from "@/components/ui/form-sheet"
 import { formatMoneyInput, parseMoneyInput } from "@/lib/plan"
-import type { CategoryRule, RuleFormInput } from "@/lib/rules"
+import { isOutOfTotalsChoice, ruleCategoryOptions, type CategoryRule, type RuleFormInput } from "@/lib/rules"
 import type { Category } from "@/lib/types"
 import { AppSelect } from "@/components/ui/app-select"
 
@@ -51,9 +51,6 @@ export function RuleFormSheet({ rule, categories, onClose, onSave }: RuleFormShe
     else onClose()
   }
 
-  const expense = categories.filter((c) => c.type === "expense")
-  const income = categories.filter((c) => c.type === "income")
-
   if (!rule) return null
 
   return (
@@ -93,19 +90,14 @@ export function RuleFormSheet({ rule, categories, onClose, onSave }: RuleFormShe
             value={categoryId}
             onChange={setCategoryId}
             placeholder="Escolha a categoria"
-            options={[
-              ...expense.map((c) => ({
-                value: c.id,
-                label: c.name,
-                group: "Despesas",
-              })),
-              ...income.map((c) => ({
-                value: c.id,
-                label: c.name,
-                group: "Receitas",
-              })),
-            ]}
+            options={ruleCategoryOptions(categories)}
           />
+          {isOutOfTotalsChoice(categories, categoryId) && (
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              O que cair aqui fica fora do gasto do mês. No pagamento de fatura, o gasto vem das compras do cartão: sem elas no app, ele some dos
+              totais.
+            </p>
+          )}
         </div>
 
         <fieldset>
