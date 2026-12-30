@@ -118,16 +118,33 @@ export async function getCategories(): Promise<Category[]> {
   return (raw || []).map(mapCategoryFromApi)
 }
 
-async function createCategoryApi(category: Omit<Category, "id">): Promise<Category> {
+// `reused`: já existia uma com esse nome (sem contar maiúscula e minúscula), e
+// a API devolveu essa em vez de criar outra.
+export type CreatedCategory = Category & { reused: boolean }
+
+export async function addCategory(category: Omit<Category, "id">): Promise<CreatedCategory> {
   assertWritable()
   const created = await fetchApi("/categories", { method: "POST", body: JSON.stringify(mapCategoryToApi(category)) })
-  return mapCategoryFromApi(created)
+  invalidateCachedData("categories")
+  return { ...mapCategoryFromApi(created), reused: !!created.reused }
 }
 
-export async function addCategory(category: Omit<Category, "id">): Promise<Category> {
-  const created = await createCategoryApi(category)
-  invalidateCachedData("categories")
-  return created
+// Categorias repetidas da própria conta, a mais usada primeiro em cada grupo.
+export interface DuplicateCategoryGroup {
+  categories: { id: string; name: string; transactionCount: number }[]
+}
+
+export async function getDuplicateCategories(): Promise<DuplicateCategoryGroup[]> {
+  // Conta do parceiro é só leitura: não há o que juntar.
+  if (isReadOnly()) return []
+  return (await fetchApi("/categories/duplicates")) || []
+}
+
+// Passa tudo da categoria `mergeCategoryId` para `id` e apaga a primeira.
+export async function mergeCategories(id: string, mergeCategoryId: string): Promise<void> {
+  assertWritable()
+  await fetchApi(`/categories/${id}/merge`, { method: "POST", body: JSON.stringify({ mergeCategoryId }) })
+  notifyDataChanged("categories")
 }
 
 export async function updateCategory(id: string, updates: Partial<Category>): Promise<Category> {

@@ -145,7 +145,8 @@ export function useBankSyncViewModel() {
     // Categorias não têm cor própria na interface (ícones monocromáticos em
     // todo o app) — mesma cor fixa usada em app/categories/add-category-dialog.tsx.
     const created = await addCategory({ name, color: DEFAULT_CATEGORY_COLOR, type, icon })
-    setCreatedCategories((prev) => [...prev, created])
+    if (created.reused) toast({ title: `Você já tem ${created.name}`, description: "Usei a categoria que já existia." })
+    setCreatedCategories((prev) => [...prev.filter((c) => c.id !== created.id), created])
     return created
   }
 

@@ -66,3 +66,4 @@ Os ADRs dizem **como o projeto é hoje**: as decisões e as regras de negócio q
 | [038](038-entrada-demo-e-primeiro-uso.md) | Entrada: página pública, demo, aceite e primeiro uso guiado | destinne + destinne-api |
 | [039](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/039-dados-de-quem-usa.md) | Dados de quem usa: exportar, sair do casal, excluir, sessões e retenção | destinne-api + destinne |
 | [040](040-conexao-de-outras-ias-por-mcp.md) | Conexão de outras IAs por MCP, com OAuth e token pessoal | destinne + destinne-api |
+| [041](https://github.com/Guilherme-Ramos-Nepomuceno/destinne-api/blob/main/docs/adr/041-nome-de-categoria-repetido.md) | Um nome, uma categoria: criar reaproveita e as repetidas se juntam | destinne-api |
