@@ -1,7 +1,7 @@
 // Regras de categorização e categorização automática: tipos do contrato,
 // mapeamento e textos de exibição. Lógica pura — testável com node:test.
 
-import type { CategorizedBy } from "./types"
+import type { CategorizedBy, Category } from "./types"
 
 export type RuleSource = "LEARNED" | "MANUAL"
 
@@ -112,6 +112,43 @@ export function ruleHitsLabel(hits: number): string {
   if (hits <= 0) return "ainda não usada"
   if (hits === 1) return "usada 1 vez"
   return `usada ${hits} vezes`
+}
+
+// Valor da opção "Pagamento de Fatura" enquanto a categoria não existe: ela só
+// nasce no primeiro pagamento confirmado do banco, ou ao salvar uma regra.
+export const NEW_INVOICE_PAYMENT = "__new_invoice_payment__"
+export const INVOICE_PAYMENT_NAME = "Pagamento de Fatura"
+
+export interface RuleCategoryOption {
+  value: string
+  label: string
+  group: string
+}
+
+const OUT_OF_TOTALS_GROUP = "Não contam como gasto nem receita"
+
+// Categorias para o seletor da regra. As que ficam fora dos totais (fatura,
+// transferência) vêm por último, num grupo que diz isso. "Transferência"
+// existe nos dois tipos: o rótulo separa entrada de saída.
+export function ruleCategoryOptions(categories: Category[]): RuleCategoryOption[] {
+  const counted = categories.filter((c) => !c.excludedFromTotals)
+  const excluded = categories.filter((c) => c.excludedFromTotals)
+  const twoSided = (c: Category) => excluded.some((o) => o.id !== c.id && o.name === c.name && o.type !== c.type)
+  const hasInvoicePayment = categories.some((c) => c.type === "expense" && c.name === INVOICE_PAYMENT_NAME)
+  return [
+    ...counted.filter((c) => c.type === "expense").map((c) => ({ value: c.id, label: c.name, group: "Despesas" })),
+    ...counted.filter((c) => c.type === "income").map((c) => ({ value: c.id, label: c.name, group: "Receitas" })),
+    ...excluded.map((c) => ({
+      value: c.id,
+      label: twoSided(c) ? `${c.name} (${c.type === "expense" ? "saída" : "entrada"})` : c.name,
+      group: OUT_OF_TOTALS_GROUP,
+    })),
+    ...(hasInvoicePayment ? [] : [{ value: NEW_INVOICE_PAYMENT, label: INVOICE_PAYMENT_NAME, group: OUT_OF_TOTALS_GROUP }]),
+  ]
+}
+
+export function isOutOfTotalsChoice(categories: Category[], categoryId: string): boolean {
+  return categoryId === NEW_INVOICE_PAYMENT || !!categories.find((c) => c.id === categoryId)?.excludedFromTotals
 }
 
 export interface RuleFormInput {

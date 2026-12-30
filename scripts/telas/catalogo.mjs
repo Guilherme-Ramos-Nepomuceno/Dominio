@@ -99,6 +99,7 @@ export const SCENES = [
   { id: "categorias-editar", route: "/categories", title: "Editar categoria", section: "Organização", steps: [["click", { name: /^Editar / }]] },
   { id: "categorias-historico", route: "/categories", title: "Histórico da categoria", section: "Organização", steps: [["click", { role: "heading", level: 3, name: "Mercado" }]] },
   { id: "regras-nova", route: "/rules", title: "Nova regra", section: "Organização", steps: [plus("Nova regra")] },
+  { id: "regras-categoria", route: "/rules", title: "Regra para pagamento de fatura", section: "Organização", steps: [plus("Nova regra"), ["click", { css: "#rule-category" }], ["click", { role: "option", name: "Pagamento de Fatura" }]] },
   { id: "inbox-aceitar", route: "/inbox", title: "Aceitar sugestões", section: "Dia a dia", skip: "só aparece com 2+ grupos de sugestão; depende da data do demo" },
 
   // IA

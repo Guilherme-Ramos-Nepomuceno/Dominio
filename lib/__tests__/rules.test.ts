@@ -10,6 +10,9 @@ import {
   formatAmountRange,
   ruleHitsLabel,
   validateRuleForm,
+  ruleCategoryOptions,
+  isOutOfTotalsChoice,
+  NEW_INVOICE_PAYMENT,
 } from "../rules.ts"
 
 const fmt = (v: number) => `R$ ${v}`
@@ -99,4 +102,33 @@ test("agrega avisos de regra de uma mesma ação", async () => {
   assert.deepEqual(mixed.suggestions.map((s) => s.merchantKey), ["ifood"])
   const p = ruleFeedbackPrompt(mixed)
   assert.equal(p.kind === "batch" && p.title, "Revisar regras de 2 comerciantes?")
+})
+
+test("seletor da regra: fatura e transferência aparecem no fim, num grupo próprio", () => {
+  const cat = (id: string, name: string, type: "income" | "expense", excludedFromTotals = false) => ({ id, name, type, color: "", excludedFromTotals })
+  const base = [
+    cat("t1", "Transferência", "income", true),
+    cat("s", "Salário", "income"),
+    cat("m", "Mercado", "expense"),
+    cat("t2", "Transferência", "expense", true),
+  ]
+  assert.deepEqual(
+    ruleCategoryOptions(base).map((o) => `${o.group}: ${o.label}`),
+    [
+      "Despesas: Mercado",
+      "Receitas: Salário",
+      "Não contam como gasto nem receita: Transferência (entrada)",
+      "Não contam como gasto nem receita: Transferência (saída)",
+      "Não contam como gasto nem receita: Pagamento de Fatura",
+    ],
+  )
+  // A categoria já existe: usa a de verdade, sem oferecer outra.
+  const options = ruleCategoryOptions([...base, cat("f", "Pagamento de Fatura", "expense", true)])
+  assert.equal(options.filter((o) => o.label === "Pagamento de Fatura").length, 1)
+  assert.equal(options.at(-1)?.value, "f")
+
+  assert.equal(isOutOfTotalsChoice(base, NEW_INVOICE_PAYMENT), true)
+  assert.equal(isOutOfTotalsChoice(base, "t2"), true)
+  assert.equal(isOutOfTotalsChoice(base, "m"), false)
+  assert.equal(isOutOfTotalsChoice(base, ""), false)
 })
