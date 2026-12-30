@@ -20,6 +20,18 @@ export interface RuleSuggestion {
   merchantKey: string
   categoryId: string
   label: string
+  // Veio de compra parcelada: pergunta antes se é compra ou assinatura.
+  fromInstallments: boolean
+}
+
+// O título lembra algo que se repete (streaming, academia, seguro...)? Serve só
+// para deixar a opção marcada na pergunta "compra ou assinatura?". O número de
+// parcelas não entra: 12x tanto pode ser uma TV quanto a anuidade da academia.
+const SUBSCRIPTION_WORDS =
+  /\b(assinatura|mensalidade|anuidade|plano|premium|clube|academia|gym|smart ?fit|wellhub|gympass|totalpass|seguro|seguradora|curso|faculdade|escola|netflix|spotify|disney|hbo|max|globoplay|prime|youtube|deezer|icloud|google one|microsoft 365|office 365|adobe|canva|chatgpt|openai|claude|internet|telefonia)\b/
+
+export function looksLikeSubscription(title: string): boolean {
+  return SUBSCRIPTION_WORDS.test(title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())
 }
 
 // Já existe regra para esse estabelecimento apontando para outra categoria.
@@ -63,7 +75,7 @@ export function mapRule(r: any): CategoryRule {
 
 export function mapRuleSuggestion(s: any): RuleSuggestion | null {
   if (!s || !s.merchantKey || !s.categoryId) return null
-  return { merchantKey: String(s.merchantKey), categoryId: String(s.categoryId), label: String(s.label ?? s.merchantKey) }
+  return { merchantKey: String(s.merchantKey), categoryId: String(s.categoryId), label: String(s.label ?? s.merchantKey), fromInstallments: !!s.fromInstallments }
 }
 
 export function mapRuleConflict(c: any): RuleConflict | null {

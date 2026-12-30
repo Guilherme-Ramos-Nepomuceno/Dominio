@@ -50,6 +50,31 @@ export function installmentProgress(t: { amount: number; installments?: number; 
   return { current, total, left, remaining: t.amount * left, pct: ((current - 1) / total) * 100 }
 }
 
+interface SeriesLike {
+  id: string
+  date: string
+  description: string
+  amount: number
+  parentId?: string
+  externalId?: string
+  installments?: number
+}
+
+// Uma linha por compra parcelada ou recorrência: a mais próxima de vencer. O
+// título não serve de chave, porque duas compras podem ter o mesmo nome. Só a
+// parcela que veio de extrato, sem vínculo entre si, junta por nome, número de
+// parcelas e valor.
+export function nextOfEachSeries<T extends SeriesLike>(rows: T[]): T[] {
+  const next = new Map<string, T>()
+  for (const row of rows) {
+    const imported = !row.parentId && !!row.externalId
+    const key = imported ? `${row.description}|${row.installments ?? ""}|${Math.round(row.amount)}` : (row.parentId ?? row.id)
+    const current = next.get(key)
+    if (!current || new Date(row.date) < new Date(current.date)) next.set(key, row)
+  }
+  return Array.from(next.values())
+}
+
 interface RecurringLike {
   amount: number
   type: string

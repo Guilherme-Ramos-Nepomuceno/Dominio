@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { futureOccurrences, installmentProgress, monthlyEquivalent, recurringSummary } from "../recurring.ts"
+import { futureOccurrences, installmentProgress, monthlyEquivalent, nextOfEachSeries, recurringSummary } from "../recurring.ts"
 
 test("monthlyEquivalent: converte cada frequência para o mês", () => {
   assert.equal(monthlyEquivalent(100, "monthly"), 100)
@@ -52,4 +52,21 @@ test("recurringSummary: separa saídas, entradas e o que falta das parcelas", ()
   assert.equal(s.installmentsOut, 100)
   assert.equal(s.monthlyOut, 240)
   assert.equal(s.installmentsRemaining, 300)
+})
+
+test("nextOfEachSeries: duas compras com o mesmo nome são duas linhas, cada uma na próxima parcela", () => {
+  const row = (id: string, date: string, extra = {}) => ({ id, date, description: "Amazon", amount: 100, installments: 12, ...extra })
+  const rows = [
+    row("tv3", "2026-03-10", { parentId: "tv1" }),
+    row("tv2", "2026-02-10", { parentId: "tv1" }),
+    row("som1", "2026-02-20"),
+    row("som2", "2026-03-20", { parentId: "som1" }),
+  ]
+  assert.deepEqual(nextOfEachSeries(rows).map((r) => r.id), ["tv2", "som1"])
+})
+
+test("nextOfEachSeries: parcela de extrato não tem vínculo e junta por nome, parcelas e valor", () => {
+  const row = (id: string, date: string, amount: number) => ({ id, date, description: "Loja X", amount, installments: 3, externalId: id })
+  const rows = [row("b", "2026-03-10", 50.01), row("a", "2026-02-10", 50), row("c", "2026-02-15", 90)]
+  assert.deepEqual(nextOfEachSeries(rows).map((r) => r.id), ["a", "c"])
 })

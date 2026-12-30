@@ -38,6 +38,8 @@ export function useRulesViewModel() {
     () => suggestionsData.filter((s) => !answeredKeys.has(s.merchantKey)),
     [suggestionsData, answeredKeys],
   )
+  // Sugestão vinda de compra parcelada, esperando "compra ou assinatura?".
+  const [asking, setAsking] = useState<RuleSuggestion | null>(null)
   const [busyKey, setBusyKey] = useState<string | null>(null)
 
   const refetchRules = rulesQuery.refetch
@@ -88,7 +90,7 @@ export function useRulesViewModel() {
   }, [deleting])
 
   // Confirmar: vira regra (aprendida) e sai da lista na hora.
-  const acceptSuggestion = useCallback(
+  const createFromSuggestion = useCallback(
     async (suggestion: RuleSuggestion) => {
       setBusyKey(suggestion.merchantKey)
       try {
@@ -104,6 +106,11 @@ export function useRulesViewModel() {
     [markAnswered],
   )
 
+  const acceptSuggestion = (suggestion: RuleSuggestion) => {
+    if (suggestion.fromInstallments) setAsking(suggestion)
+    else void createFromSuggestion(suggestion)
+  }
+
   // "Agora não": não sugere mais esse estabelecimento.
   const dismissSuggestion = useCallback(async (suggestion: RuleSuggestion) => {
     setBusyKey(suggestion.merchantKey)
@@ -117,8 +124,18 @@ export function useRulesViewModel() {
     }
   }, [markAnswered])
 
+  const answerInstallment = async (answer: "subscription" | "purchase") => {
+    if (!asking) return
+    if (answer === "subscription") await createFromSuggestion(asking)
+    else await dismissSuggestion(asking)
+    setAsking(null)
+  }
+
   return {
     isReadOnly,
+    asking,
+    setAsking,
+    answerInstallment,
     suggestions,
     busyKey,
     acceptSuggestion,
