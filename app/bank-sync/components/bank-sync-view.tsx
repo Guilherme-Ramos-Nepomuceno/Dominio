@@ -28,10 +28,10 @@ import { cn } from "@/lib/utils"
 import { useBankSyncViewModel } from "../hooks/use-bank-sync-view-model"
 import { useIsDemo } from "@/hooks/use-is-demo"
 import { useBankDirectInterest } from "../hooks/use-bank-direct-interest"
+import { cardFromSuggestion, paymentMethodForAccount, prefillNote } from "@/lib/pluggy-account-card"
 import { PluggyCategoryMapSection } from "./pluggy-category-map-section"
-import { AppSelect } from "@/components/ui/app-select"
 import { checkPluggyCredentials, checkPluggyItemId, normalizePluggyCredential } from "@/lib/pluggy-credentials"
-import type { PluggyItemStatus } from "@/lib/storage"
+import type { PluggyAccount, PluggyItemStatus } from "@/lib/storage"
 import { healthLine, canReconnect, needsAction, healthDetails } from "@/lib/pluggy-health"
 import {
   AlertDialog,
@@ -76,6 +76,21 @@ function formatInvoiceMonth(month: string) {
   return `${m}/${year}`
 }
 
+// O que o banco disse da conta, numa linha: "Cartão de crédito · final 4321 · fecha dia 3".
+function accountFacts(account: PluggyAccount): string {
+  const s = account.suggestion
+  const kind = account.type === "CREDIT" ? "Cartão de crédito" : account.subtype === "SAVINGS_ACCOUNT" ? "Poupança" : "Conta corrente"
+  return [
+    kind,
+    s?.lastDigits && `final ${s.lastDigits}`,
+    s?.limit != null && `limite ${formatCurrency(s.limit)}`,
+    s?.closingDate && `fecha dia ${s.closingDate}`,
+    s?.dueDate && `vence dia ${s.dueDate}`,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
+
 export function BankSyncView() {
   const vm = useBankSyncViewModel()
   const isDemo = useIsDemo()
@@ -97,8 +112,10 @@ export function BankSyncView() {
   const [itemToRemove, setItemToRemove] = useState<{ id: string; label: string } | null>(null)
   const [showAddItem, setShowAddItem] = useState(false)
   const [showCredentials, setShowCredentials] = useState(false)
-  const [addCardForAccount, setAddCardForAccount] = useState<{ itemId: string; pluggyAccountId: string } | null>(null)
-  const [mappingDraft, setMappingDraft] = useState<Record<string, { cardId: string; paymentMethod: PaymentMethod | "" }>>({})
+  const [addCardForAccount, setAddCardForAccount] = useState<{ itemId: string; account: PluggyAccount } | null>(null)
+  // Cartão escolhido para cada conta do banco (`itemId:accountId`).
+  const [mappingDraft, setMappingDraft] = useState<Record<string, string>>({})
+  const [linkingAccountId, setLinkingAccountId] = useState<string | null>(null)
   const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null)
   // Confirmar é tudo-ou-nada por lado (débito e crédito são grupos separados
   // no backend) — filtrar a lista por lado deixa terminar um de cada vez em
@@ -565,10 +582,16 @@ export function BankSyncView() {
     }
   }
 
-  const draftFor = (itemId: string, pluggyAccountId: string) => mappingDraft[`${itemId}:${pluggyAccountId}`] ?? { cardId: "", paymentMethod: "" as const }
-  const setDraft = (itemId: string, pluggyAccountId: string, patch: Partial<{ cardId: string; paymentMethod: PaymentMethod | "" }>) => {
-    const key = `${itemId}:${pluggyAccountId}`
-    setMappingDraft((prev) => ({ ...prev, [key]: { ...draftFor(itemId, pluggyAccountId), ...patch } }))
+  // "Dinheiro" nasce com toda conta e nunca é uma conta do banco.
+  const linkableCards = vm.cards.filter((c) => c.bankName !== "cash")
+
+  const linkAccount = async (itemId: string, account: PluggyAccount, card: Card) => {
+    setLinkingAccountId(account.id)
+    try {
+      await vm.mapAccount(itemId, account.id, card.id, paymentMethodForAccount(account.type, card) || undefined)
+    } finally {
+      setLinkingAccountId(null)
+    }
   }
 
   // Modo demo (PRD-002, 5.9): sem banco, nem de mentira.
@@ -955,7 +978,7 @@ export function BankSyncView() {
             ) : items.length === 0 ? (
               <p className="text-sm text-muted-foreground">Suas chaves estão salvas. Falta o itemId do banco, em Bancos conectados.</p>
             ) : (
-              <p className="text-sm text-muted-foreground">Ligue as contas do banco aos seus cartões (em Bancos conectados) para sincronizar.</p>
+              <p className="text-sm text-muted-foreground">Cadastre as contas do banco (em Bancos conectados) para sincronizar.</p>
             )}
           </section>
 
@@ -1157,7 +1180,7 @@ export function BankSyncView() {
                         )}
                         <span className="block truncate text-xs text-muted-foreground">
                           {item.accountMappings.length === 0
-                            ? "Toque para ligar as contas aos seus cartões"
+                            ? "Toque para cadastrar as contas"
                             : `${item.accountMappings.length} conta${item.accountMappings.length === 1 ? "" : "s"}${itemBankName ? ` · ${bankLogos[itemBankName]}` : ""}${
                                 item.syncFromDate ? ` · desde ${item.syncFromDate.slice(5, 7)}/${item.syncFromDate.slice(0, 4)}` : ""
                               }`}
@@ -1205,50 +1228,53 @@ export function BankSyncView() {
                           {vm.loadingAccountsItemId === item.id && <p className="text-xs text-muted-foreground">Carregando contas...</p>}
                           {accounts && unmapped.length === 0 && <p className="text-xs text-muted-foreground">Todas as contas já estão ligadas a um cartão.</p>}
                           {unmapped.map((account) => {
-                            const draft = draftFor(item.id, account.id)
-                            const selectedCard = vm.cards.find((c) => c.id === draft.cardId)
-                            const needsPaymentMethod = !!selectedCard?.hasCredit && !!selectedCard?.hasDebit
+                            const suggestion = account.suggestion
+                            // Escolha da pessoa ou, sem ela, o cartão que a API reconheceu.
+                            const matchedCard = vm.cards.find((c) => c.id === account.matchedCardId)
+                            const cardId = mappingDraft[`${item.id}:${account.id}`] ?? matchedCard?.id ?? ""
+                            const selectedCard = vm.cards.find((c) => c.id === cardId)
+                            const facts = accountFacts(account)
 
                             return (
-                              <div key={account.id} className="space-y-2 rounded-xl border border-border p-3">
-                                <p className="text-sm text-foreground">
-                                  {account.name} <span className="text-xs text-muted-foreground">({account.type})</span>
-                                </p>
+                              <div key={account.id} className="space-y-3 rounded-xl border border-border p-3">
+                                <div>
+                                  <p className="text-sm font-medium text-foreground">{suggestion?.name ?? account.name}</p>
+                                  <p className="text-xs text-muted-foreground tabular-nums">{facts}</p>
+                                </div>
+                                {matchedCard && cardId === matchedCard.id && (
+                                  <p className="text-xs text-foreground">Parece ser {matchedCard.name}, que você já tem no app.</p>
+                                )}
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <div className="w-56 shrink-0">
-                                    <TransferCardPicker
-                                      options={vm.cards}
-                                      value={draft.cardId}
-                                      onChange={(cardId) => setDraft(item.id, account.id, { cardId, paymentMethod: "" })}
-                                    />
-                                  </div>
-                                  {needsPaymentMethod && (
-                                    <AppSelect
-                                      variant="pill"
-                                      aria-label="Débito ou crédito"
-                                      value={draft.paymentMethod}
-                                      onChange={(v) => setDraft(item.id, account.id, { paymentMethod: v as PaymentMethod })}
-                                      placeholder="Débito ou crédito?"
-                                      options={[
-                                        { value: "debit", label: "Débito" },
-                                        { value: "credit", label: "Crédito" },
-                                      ]}
-                                    />
+                                  {linkableCards.length > 0 && (
+                                    <div className="w-56 shrink-0">
+                                      <TransferCardPicker
+                                        options={linkableCards}
+                                        value={cardId}
+                                        onChange={(id) => setMappingDraft((prev) => ({ ...prev, [`${item.id}:${account.id}`]: id }))}
+                                      />
+                                    </div>
+                                  )}
+                                  {selectedCard && (
+                                    <button
+                                      type="button"
+                                      disabled={linkingAccountId === account.id}
+                                      onClick={() => linkAccount(item.id, account, selectedCard)}
+                                      className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-background hover:bg-primary/90 transition-colors disabled:opacity-50"
+                                    >
+                                      {linkingAccountId === account.id ? "Ligando..." : "Ligar"}
+                                    </button>
                                   )}
                                   <button
                                     type="button"
-                                    disabled={!draft.cardId || (needsPaymentMethod && !draft.paymentMethod)}
-                                    onClick={() => vm.mapAccount(item.id, account.id, draft.cardId, draft.paymentMethod || undefined)}
-                                    className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-background hover:bg-primary/90 transition-colors disabled:opacity-50"
+                                    disabled={linkingAccountId === account.id}
+                                    onClick={() => setAddCardForAccount({ itemId: item.id, account })}
+                                    className={
+                                      selectedCard
+                                        ? "text-xs font-medium text-muted-foreground underline decoration-muted-foreground/30 underline-offset-4 hover:text-foreground disabled:opacity-50"
+                                        : "rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-background hover:bg-primary/90 transition-colors disabled:opacity-50"
+                                    }
                                   >
-                                    Ligar
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setAddCardForAccount({ itemId: item.id, pluggyAccountId: account.id })}
-                                    className="text-xs font-medium text-muted-foreground underline decoration-muted-foreground/30 underline-offset-4 hover:text-foreground"
-                                  >
-                                    Novo cartão
+                                    {account.type === "CREDIT" ? "Cadastrar cartão" : "Cadastrar conta"}
                                   </button>
                                 </div>
                               </div>
@@ -1427,14 +1453,13 @@ export function BankSyncView() {
         <AddCardDialog
           isOpen
           onClose={() => setAddCardForAccount(null)}
+          initial={addCardForAccount.account.suggestion ? cardFromSuggestion(addCardForAccount.account.suggestion) : undefined}
+          note={addCardForAccount.account.suggestion ? prefillNote(addCardForAccount.account.suggestion) : undefined}
           onSuccess={async (card) => {
-            const { itemId, pluggyAccountId } = addCardForAccount
-            setAddCardForAccount(null)
-            await vm.refresh()
-            // O cartão recém-criado já nasce selecionado no picker dessa
-            // conta — senão a pessoa precisaria abrir a busca de novo e
-            // procurar o próprio cartão que acabou de criar.
-            setDraft(itemId, pluggyAccountId, { cardId: card.id, paymentMethod: "" })
+            const { itemId, account } = addCardForAccount
+            // Fica escolhido: se a ligação falhar, é só tocar em Ligar.
+            setMappingDraft((prev) => ({ ...prev, [`${itemId}:${account.id}`]: card.id }))
+            await linkAccount(itemId, account, card)
           }}
         />
       )}

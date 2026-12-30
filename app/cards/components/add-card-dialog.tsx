@@ -10,13 +10,18 @@ interface AddCardDialogProps {
   // Recebe o cartão recém-criado — útil pra quem abriu o diálogo já sabendo o
   // que vai fazer com ele (ex: selecioná-lo automaticamente em algum picker).
   onSuccess: (card: Card) => void
+  // Cadastro já preenchido (ex: com os dados do banco) e o aviso que o explica.
+  initial?: Partial<Card>
+  note?: string
 }
 
-export function AddCardDialog({ isOpen, onClose, onSuccess }: AddCardDialogProps) {
+export function AddCardDialog({ isOpen, onClose, onSuccess, initial, note }: AddCardDialogProps) {
   if (!isOpen) return null
   return (
     <CardFormSheet
       mode="new"
+      initial={initial}
+      note={note}
       onClose={onClose}
       onSubmit={async (values) => {
         const created = await addCard(values)
